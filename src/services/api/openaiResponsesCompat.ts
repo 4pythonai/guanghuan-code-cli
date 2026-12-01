@@ -479,7 +479,15 @@ export async function* createAnthropicStreamFromOpenAIResponses(input: {
           } as BetaRawMessageStreamEvent
           emittedAnyContent = true
         }
-        if (textDelta && (eventType.includes('text') || eventType.includes('content_part'))) {
+        // Reasoning delta event types (e.g. response.reasoning_summary_text.delta)
+        // also contain "text"; without this guard the same reasoning text is
+        // emitted twice — once into the thinking block and again into the
+        // visible text block, leaking the model's chain of thought to the UI.
+        if (
+          textDelta &&
+          !eventType.includes('reasoning') &&
+          (eventType.includes('text') || eventType.includes('content_part'))
+        ) {
           if (!textStarted) {
             textStarted = true
             textContentIndex = nextContentIndex
