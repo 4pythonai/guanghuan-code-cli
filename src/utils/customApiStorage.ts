@@ -12,6 +12,7 @@ export type CustomApiStorageData = {
   openaiCompatMode?: OpenAICompatMode
   baseURL?: string
   apiKey?: string
+  api_token?: string
   model?: string
   savedModels?: string[]
 }
@@ -23,6 +24,7 @@ export type CustomApiProviderEntry = {
   openaiCompatMode?: OpenAICompatMode
   baseURL?: string
   apiKey?: string
+  api_token?: string
   model?: string
   savedModels?: string[]
 }
@@ -68,11 +70,16 @@ export function readCustomApiStorage(): CustomApiStorageData {
         ? 'chat_completions'
         : undefined
 
+  const apiToken = typeof value.api_token === 'string' ? value.api_token : undefined
+
   return {
     provider,
     openaiCompatMode,
     baseURL: typeof value.baseURL === 'string' ? value.baseURL : undefined,
-    apiKey: typeof value.apiKey === 'string' ? value.apiKey : undefined,
+    // api_token in the config file wins over apiKey; it keeps the key in the
+    // file itself instead of secure storage.
+    api_token: apiToken,
+    apiKey: apiToken ?? (typeof value.apiKey === 'string' ? value.apiKey : undefined),
     model: typeof value.model === 'string' ? value.model : undefined,
     savedModels: Array.isArray(value.savedModels)
       ? value.savedModels.filter((item): item is string => typeof item === 'string')
@@ -112,6 +119,7 @@ function normalizeProviderEntry(value: unknown, fallbackIndex = 0): CustomApiPro
       : undefined
   const id = typeof raw.id === 'string' && raw.id.trim() ? raw.id.trim() : `provider-${fallbackIndex + 1}-${randomUUID()}`
   const name = typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim() : undefined
+  const apiToken = typeof raw.api_token === 'string' ? raw.api_token : undefined
 
   return {
     id,
@@ -119,7 +127,10 @@ function normalizeProviderEntry(value: unknown, fallbackIndex = 0): CustomApiPro
     provider,
     openaiCompatMode,
     baseURL: typeof raw.baseURL === 'string' ? raw.baseURL : undefined,
-    apiKey: typeof raw.apiKey === 'string' ? raw.apiKey : undefined,
+    // api_token in the config file wins over apiKey; it keeps the key in the
+    // file itself instead of secure storage.
+    api_token: apiToken,
+    apiKey: apiToken ?? (typeof raw.apiKey === 'string' ? raw.apiKey : undefined),
     model: typeof raw.model === 'string' ? raw.model : undefined,
     savedModels: normalizeSavedModels(raw.savedModels),
   }
@@ -159,6 +170,7 @@ function convertLegacyConfigToProviderEntry(entry: CustomApiStorageData | undefi
     openaiCompatMode: entry.openaiCompatMode,
     baseURL: entry.baseURL,
     apiKey: entry.apiKey,
+    api_token: entry.api_token,
     model: entry.model,
     savedModels: normalizeSavedModels(entry.savedModels),
   }
@@ -191,7 +203,9 @@ function mergeProviderSources(
     const secureProvider = secureById.get(provider.id)
     return {
       ...provider,
-      apiKey: secureProvider?.apiKey ?? provider.apiKey,
+      // Config-file entries carry an explicit key (api_token/apiKey); it must
+      // win over secure storage so the config file alone is authoritative.
+      apiKey: provider.apiKey ?? secureProvider?.apiKey,
       baseURL: secureProvider?.baseURL ?? provider.baseURL,
       model: secureProvider?.model ?? provider.model,
       savedModels: secureProvider?.savedModels ?? provider.savedModels ?? [],
@@ -219,6 +233,9 @@ export function readCustomApiProvidersStorage(): CustomApiProvidersStorageData {
     (config.customApiProviders ?? []).map((provider, index) => ({
       ...provider,
       name: provider.name?.trim() || getDefaultProviderName(index),
+      // api_token lives in the config file next to baseURL; it overrides any
+      // key captured in secure storage so the file alone is authoritative.
+      apiKey: provider.api_token ?? provider.apiKey,
       savedModels: normalizeSavedModels(provider.savedModels),
     })),
     config.currentCustomApiProviderId,
@@ -272,6 +289,7 @@ export function createCustomApiProviderEntry(
       overrides.openaiCompatMode ?? (overrides.provider === 'openai' ? 'chat_completions' : undefined),
     baseURL: overrides.baseURL,
     apiKey: overrides.apiKey,
+    api_token: overrides.api_token,
     model: overrides.model,
     savedModels: normalizeSavedModels(overrides.savedModels),
   }
@@ -361,6 +379,7 @@ export function writeCustomApiStorage(next: CustomApiStorageData): void {
     openaiCompatMode: next.openaiCompatMode,
     baseURL: next.baseURL,
     apiKey: next.apiKey,
+    api_token: next.api_token,
     model: next.model,
     savedModels: normalizeSavedModels(next.savedModels),
   }

@@ -186,6 +186,7 @@ export type GlobalConfig = {
     openaiCompatMode?: 'chat_completions' | 'responses'
     baseURL?: string
     apiKey?: string
+    api_token?: string
     model?: string
     savedModels?: string[]
   }
@@ -196,6 +197,7 @@ export type GlobalConfig = {
     openaiCompatMode?: 'chat_completions' | 'responses'
     baseURL?: string
     apiKey?: string
+    api_token?: string
     model?: string
     savedModels?: string[]
   }[]
