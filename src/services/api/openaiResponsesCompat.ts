@@ -57,6 +57,10 @@ type OpenAIResponsesEvent = {
   item?: Record<string, unknown>
   delta?: string
   arguments_delta?: string
+  // response.function_call_arguments.done carries the complete arguments
+  arguments?: string
+  // response.function_call_arguments.done carries the function name
+  name?: string
   summary?: Array<{ text?: string }>
   part?: {
     type?: string
@@ -77,6 +81,7 @@ type ToolState = {
   id: string
   name: string
   anthropicIndex: number
+  arguments: string
 }
 
 function mapEffortToResponsesReasoning(
@@ -293,52 +298,44 @@ export async function createOpenAIResponsesStream(
 }
 
 function getEventTextDelta(event: OpenAIResponsesEvent): string | undefined {
+  // Only stream from *.delta events. Part/item lifecycle events (*.done)
+  // carry the complete text and would duplicate what the deltas already
+  // emitted.
+  if (!event.type?.endsWith('.delta')) return undefined
   if (typeof event.delta === 'string' && event.delta.length > 0) return event.delta
-  if (typeof event.part?.text === 'string' && event.part.text.length > 0) return event.part.text
   return undefined
 }
 
 function getEventThinkingDelta(event: OpenAIResponsesEvent): string | undefined {
-  const eventSummary = Array.isArray(event.summary)
-    ? event.summary
-        .map(part => (typeof part?.text === 'string' ? part.text : ''))
-        .join('')
-    : ''
-  if (eventSummary.length > 0) return eventSummary
-
-  const partSummary = Array.isArray(event.part?.summary)
-    ? event.part.summary
-        .map(part => (typeof part?.text === 'string' ? part.text : ''))
-        .join('')
-    : ''
-  if (partSummary.length > 0) return partSummary
-
-  if (
-    typeof event.part?.text === 'string' &&
-    event.part.text.length > 0 &&
-    event.type?.includes('reasoning')
-  ) {
-    return event.part.text
-  }
-
-  if (typeof event.delta === 'string' && event.delta.length > 0 && event.type?.includes('reasoning')) {
-    return event.delta
-  }
-
+  // Same rule as text: only *.delta events stream reasoning content.
+  if (!event.type?.endsWith('.delta')) return undefined
+  if (!event.type.includes('reasoning')) return undefined
+  if (typeof event.delta === 'string' && event.delta.length > 0) return event.delta
   return undefined
 }
 
-function getToolCallDetails(event: OpenAIResponsesEvent): { id?: string; name?: string } {
-  const item = event.item ?? {}
-  return {
-    id:
-      typeof item.call_id === 'string'
-        ? item.call_id
-        : typeof event.item_id === 'string'
-          ? event.item_id
-          : undefined,
-    name: typeof item.name === 'string' ? item.name : undefined,
+function getItemId(event: OpenAIResponsesEvent): string | undefined {
+  if (typeof event.item_id === 'string' && event.item_id.length > 0) {
+    return event.item_id
   }
+  // Item lifecycle events carry the id inside the item object
+  const item = event.item ?? {}
+  const itemId = (item as Record<string, unknown>).id
+  return typeof itemId === 'string' && itemId.length > 0 ? itemId : undefined
+}
+
+function getEventName(event: OpenAIResponsesEvent): string | undefined {
+  if (typeof event.name === 'string' && event.name.length > 0) return event.name
+  const item = event.item ?? {}
+  return typeof item.name === 'string' && item.name.length > 0
+    ? item.name
+    : undefined
+}
+
+function isFunctionCallItem(event: OpenAIResponsesEvent): boolean {
+  const item = event.item
+  if (!item || typeof item !== 'object') return false
+  return (item as Record<string, unknown>).type === 'function_call'
 }
 
 export async function* createAnthropicStreamFromOpenAIResponses(input: {
@@ -358,8 +355,55 @@ export async function* createAnthropicStreamFromOpenAIResponses(input: {
   let completionTokens = 0
   let responseId = 'openai-responses-compat'
   let stopReason: BetaMessage['stop_reason'] = 'end_turn'
-  const toolStateById = new Map<string, ToolState>()
-  const toolIdsInOrder: string[] = []
+  // Function call items are keyed by both call_id and item_id: the item
+  // lifecycle events (response.output_item.added/done) carry call_id + name,
+  // while argument events (response.function_call_arguments.delta/done) only
+  // carry item_id. Aliasing both keys to one ToolState keeps a single
+  // content block per function call.
+  const toolStateByKey = new Map<string, ToolState>()
+  const toolStatesInOrder: ToolState[] = []
+
+  const ensureToolState = (
+    keys: Array<string | undefined>,
+    name?: string,
+  ): { state: ToolState; created: boolean } | undefined => {
+    const validKeys = keys.filter(
+      (key): key is string => typeof key === 'string' && key.length > 0,
+    )
+    if (validKeys.length === 0) return undefined
+    // Check every alias before creating a new state — argument events may
+    // identify the call by item_id while the lifecycle event registered it
+    // under call_id or output_index.
+    let state: ToolState | undefined
+    for (const key of validKeys) {
+      const existing = toolStateByKey.get(key)
+      if (existing) {
+        state = existing
+        break
+      }
+    }
+    let created = false
+    if (!state) {
+      state = {
+        id: validKeys[0],
+        name: name ?? '',
+        anthropicIndex: nextContentIndex,
+        arguments: '',
+      }
+      toolStatesInOrder.push(state)
+      nextContentIndex += 1
+      created = true
+    }
+    if (name && state.name !== name) {
+      state.name = name
+    }
+    for (const key of validKeys) {
+      if (!toolStateByKey.has(key)) {
+        toolStateByKey.set(key, state)
+      }
+    }
+    return { state, created }
+  }
 
   while (true) {
     const { done, value } = await input.reader.read()
@@ -461,53 +505,146 @@ export async function* createAnthropicStreamFromOpenAIResponses(input: {
           emittedAnyContent = true
         }
 
-        if (eventType.includes('function_call')) {
-          const details = getToolCallDetails(event)
-          const toolId = details.id ?? `toolu_${toolIdsInOrder.length}`
-          let toolState = toolStateById.get(toolId)
-          if (!toolState) {
-            toolState = {
-              id: toolId,
-              name: details.name ?? '',
-              anthropicIndex: nextContentIndex,
+        // Item lifecycle events for function calls: response.output_item.added
+        // carries call_id + name (and occasionally complete arguments);
+        // response.output_item.done carries the complete arguments.
+        if (
+          (eventType === 'response.output_item.added' ||
+            eventType === 'response.output_item.done') &&
+          isFunctionCallItem(event)
+        ) {
+          const item = (event.item ?? {}) as Record<string, unknown>
+          const callId =
+            typeof item.call_id === 'string' && item.call_id.length > 0
+              ? item.call_id
+              : undefined
+          const itemId = getItemId(event)
+          const outputIndexKey =
+            typeof event.output_index === 'number'
+              ? `output_index:${event.output_index}`
+              : undefined
+          const resolved = ensureToolState(
+            [callId, itemId, outputIndexKey],
+            getEventName(event),
+          )
+          if (resolved) {
+            const { state, created } = resolved
+            if (created) {
+              emittedAnyContent = true
+              stopReason = 'tool_use'
+              yield {
+                type: 'content_block_start',
+                index: state.anthropicIndex,
+                content_block: {
+                  type: 'tool_use',
+                  id: state.id,
+                  name: state.name,
+                  input: '',
+                },
+              } as BetaRawMessageStreamEvent
             }
-            toolStateById.set(toolId, toolState)
-            toolIdsInOrder.push(toolId)
-            nextContentIndex += 1
-            yield {
-              type: 'content_block_start',
-              index: toolState.anthropicIndex,
-              content_block: {
-                type: 'tool_use',
-                id: toolState.id,
-                name: toolState.name,
-                input: '',
-              },
-            } as BetaRawMessageStreamEvent
+            const itemArguments =
+              typeof item.arguments === 'string' ? item.arguments : undefined
+            if (itemArguments && state.arguments.length === 0) {
+              state.arguments = itemArguments
+              yield {
+                type: 'content_block_delta',
+                index: state.anthropicIndex,
+                delta: {
+                  type: 'input_json_delta',
+                  partial_json: itemArguments,
+                },
+              } as BetaRawMessageStreamEvent
+              emittedAnyContent = true
+              stopReason = 'tool_use'
+            }
           }
+        }
 
-          if (details.name) {
-            toolState.name = details.name
-          }
+        // Argument streaming events: response.function_call_arguments.delta
+        // carries fragments in `delta`, response.function_call_arguments.done
+        // carries the complete arguments in `arguments`.
+        if (
+          eventType === 'response.function_call_arguments.delta' ||
+          eventType === 'response.function_call_arguments.done'
+        ) {
+          const outputIndexKey =
+            typeof event.output_index === 'number'
+              ? `output_index:${event.output_index}`
+              : undefined
+          const resolved = ensureToolState(
+            [getItemId(event), outputIndexKey],
+            getEventName(event),
+          )
+          if (resolved) {
+            const { state, created } = resolved
+            if (created) {
+              emittedAnyContent = true
+              stopReason = 'tool_use'
+              yield {
+                type: 'content_block_start',
+                index: state.anthropicIndex,
+                content_block: {
+                  type: 'tool_use',
+                  id: state.id,
+                  name: state.name,
+                  input: '',
+                },
+              } as BetaRawMessageStreamEvent
+            }
 
-          const argumentsDelta =
-            typeof event.arguments_delta === 'string'
-              ? event.arguments_delta
-              : typeof event.item?.arguments === 'string' && eventType.includes('added')
-                ? (event.item.arguments as string)
-                : undefined
-
-          if (argumentsDelta) {
-            yield {
-              type: 'content_block_delta',
-              index: toolState.anthropicIndex,
-              delta: {
-                type: 'input_json_delta',
-                partial_json: argumentsDelta,
-              },
-            } as BetaRawMessageStreamEvent
-            emittedAnyContent = true
-            stopReason = 'tool_use'
+            if (eventType === 'response.function_call_arguments.delta') {
+              const fragment =
+                typeof event.delta === 'string'
+                  ? event.delta
+                  : typeof event.arguments_delta === 'string'
+                    ? event.arguments_delta
+                    : undefined
+              if (fragment) {
+                state.arguments += fragment
+                yield {
+                  type: 'content_block_delta',
+                  index: state.anthropicIndex,
+                  delta: {
+                    type: 'input_json_delta',
+                    partial_json: fragment,
+                  },
+                } as BetaRawMessageStreamEvent
+                emittedAnyContent = true
+                stopReason = 'tool_use'
+              }
+            } else {
+              const completeArguments =
+                typeof event.arguments === 'string'
+                  ? event.arguments
+                  : typeof event.arguments_delta === 'string'
+                    ? event.arguments_delta
+                    : undefined
+              // Only emit what the streamed fragments did not already cover.
+              if (
+                completeArguments &&
+                completeArguments.length > 0 &&
+                completeArguments !== state.arguments
+              ) {
+                const remainder = state.arguments.length > 0 &&
+                  completeArguments.startsWith(state.arguments)
+                  ? completeArguments.slice(state.arguments.length)
+                  : completeArguments
+                if (remainder.length > 0) {
+                  state.arguments = completeArguments
+                  yield {
+                    type: 'content_block_delta',
+                    index: state.anthropicIndex,
+                    delta: {
+                      type: 'input_json_delta',
+                      partial_json: remainder,
+                    },
+                  } as BetaRawMessageStreamEvent
+                  emittedAnyContent = true
+                  stopReason = 'tool_use'
+                }
+              }
+            }
           }
         }
 
@@ -558,9 +695,7 @@ export async function* createAnthropicStreamFromOpenAIResponses(input: {
     } as BetaRawMessageStreamEvent
   }
 
-  for (const toolId of toolIdsInOrder) {
-    const toolState = toolStateById.get(toolId)
-    if (!toolState) continue
+  for (const toolState of toolStatesInOrder) {
     yield {
       type: 'content_block_stop',
       index: toolState.anthropicIndex,
