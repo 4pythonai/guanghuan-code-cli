@@ -1,7 +1,7 @@
 import { profileCheckpoint } from '../utils/startupProfiler.js'
 import '../bootstrap/state.js'
 import '../utils/config.js'
-import type { Attributes, MetricOptions } from '@opentelemetry/api'
+import type { Attributes, Meter, MetricOptions } from '../bootstrap/state.js'
 import memoize from 'lodash-es/memoize.js'
 import { getIsNonInteractiveSession } from 'src/bootstrap/state.js'
 import type { AttributedCounter } from '../bootstrap/state.js'
@@ -302,15 +302,11 @@ async function doInitializeTelemetry(): Promise<void> {
   }
 }
 
+// Customer OTLP telemetry was removed with the OpenTelemetry dependency;
+// the counter factory below is a null-object so startup paths keep working.
 async function setMeterState(): Promise<void> {
-  // Lazy-load instrumentation to defer ~400KB of OpenTelemetry + protobuf
-  const { initializeTelemetry } = await import(
-    '../utils/telemetry/instrumentation.js'
-  )
-  // Initialize customer OTLP telemetry (metrics, logs, traces)
-  const meter = await initializeTelemetry()
+  const meter: Meter | null = null
   if (meter) {
-    // Create factory function for attributed counters
     const createAttributedCounter = (
       name: string,
       options: MetricOptions,
@@ -319,7 +315,6 @@ async function setMeterState(): Promise<void> {
 
       return {
         add(value: number, additionalAttributes: Attributes = {}) {
-          // Always fetch fresh telemetry attributes to ensure they're up to date
           const currentAttributes = getTelemetryAttributes()
           const mergedAttributes = {
             ...currentAttributes,
@@ -331,10 +326,6 @@ async function setMeterState(): Promise<void> {
     }
 
     setMeter(meter, createAttributedCounter)
-
-    // Increment session counter here because the startup telemetry path
-    // runs before this async initialization completes, so the counter
-    // would be null there.
     getSessionCounter()?.add(1)
   }
 }

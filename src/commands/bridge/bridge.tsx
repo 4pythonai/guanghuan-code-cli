@@ -1,6 +1,5 @@
 import { c as _c } from "react/compiler-runtime";
 import { feature } from 'bun:bundle';
-import { toString as qrToString } from 'qrcode';
 import * as React from 'react';
 import { useEffect, useState } from 'react';
 import { getBridgeAccessToken } from '../../bridge/bridgeConfig.js';
@@ -170,15 +169,8 @@ function BridgeDisconnectDialog(t0) {
   let t2;
   if ($[0] !== displayUrl || $[1] !== showQR) {
     t1 = () => {
-      if (!showQR || !displayUrl) {
-        setQrText("");
-        return;
-      }
-      qrToString(displayUrl, {
-        type: "utf8",
-        errorCorrectionLevel: "L",
-        small: true
-      }).then(setQrText).catch(() => setQrText(""));
+      // QR display was removed with the qrcode dependency.
+      setQrText("");
     };
     t2 = [showQR, displayUrl];
     $[0] = displayUrl;

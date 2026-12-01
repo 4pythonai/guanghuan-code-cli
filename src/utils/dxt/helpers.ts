@@ -1,36 +1,53 @@
-import type { McpbManifest } from '@anthropic-ai/mcpb'
+/**
+ * DXT manifest helpers (Doge fork).
+ *
+ * @anthropic-ai/mcpb was removed along with remote plugin bundling support.
+ * Manifest validation is now a shallow structural check — enough to read
+ * author/name/version off a local manifest.json without the zod v3 schema
+ * barrel.
+ */
+
 import { errorMessage } from '../errors.js'
 import { jsonParse } from '../slowOperations.js'
 
+/** Minimal manifest shape read by the CLI (subset of the old McpbManifest). */
+export type McpbManifest = {
+  dxt_version?: string
+  name: string
+  version?: string
+  author?: { name?: string }
+  server?: unknown
+  user_config?: Record<string, McpbUserConfigurationOption>
+  [key: string]: unknown
+}
+
+export type McpbUserConfigurationOption = {
+  type?: string
+  title?: string
+  description?: string
+  required?: boolean
+  sensitive?: boolean
+  multiple?: boolean
+  min?: number
+  max?: number
+  default?: unknown
+  [key: string]: unknown
+}
+
 /**
  * Parses and validates a DXT manifest from a JSON object.
- *
- * Lazy-imports @anthropic-ai/mcpb: that package uses zod v3 which eagerly
- * creates 24 .bind(this) closures per schema instance (~300 instances between
- * schemas.js and schemas-loose.js). Deferring the import keeps ~700KB of bound
- * closures out of the startup heap for sessions that never touch .dxt/.mcpb.
  */
 export async function validateManifest(
   manifestJson: unknown,
 ): Promise<McpbManifest> {
-  const { McpbManifestSchema } = await import('@anthropic-ai/mcpb')
-  const parseResult = McpbManifestSchema.safeParse(manifestJson)
-
-  if (!parseResult.success) {
-    const errors = parseResult.error.flatten()
-    const errorMessages = [
-      ...Object.entries(errors.fieldErrors).map(
-        ([field, errs]) => `${field}: ${errs?.join(', ')}`,
-      ),
-      ...(errors.formErrors || []),
-    ]
-      .filter(Boolean)
-      .join('; ')
-
-    throw new Error(`Invalid manifest: ${errorMessages}`)
+  if (typeof manifestJson !== 'object' || manifestJson === null) {
+    throw new Error('Invalid manifest: expected an object')
   }
-
-  return parseResult.data
+  const obj = manifestJson as Record<string, unknown>
+  if (typeof obj.name !== 'string' || obj.name.length === 0) {
+    throw new Error('Invalid manifest: name is required')
+  }
+  return manifestJson as McpbManifest
 }
 
 /**
@@ -76,7 +93,7 @@ export function generateExtensionId(
       .replace(/-+/g, '-')
       .replace(/^-+|-+$/g, '')
 
-  const authorName = manifest.author.name
+  const authorName = manifest.author?.name ?? ''
   const extensionName = manifest.name
 
   const sanitizedAuthor = sanitize(authorName)

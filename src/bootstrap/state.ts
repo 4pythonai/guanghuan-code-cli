@@ -1,9 +1,4 @@
 import type { BetaMessageStreamParams } from '@anthropic-ai/sdk/resources/beta/messages/messages.mjs'
-import type { Attributes, Meter, MetricOptions } from '@opentelemetry/api'
-import type { logs } from '@opentelemetry/api-logs'
-import type { LoggerProvider } from '@opentelemetry/sdk-logs'
-import type { MeterProvider } from '@opentelemetry/sdk-metrics'
-import type { BasicTracerProvider } from '@opentelemetry/sdk-trace-base'
 import { realpathSync } from 'fs'
 import sumBy from 'lodash-es/sumBy.js'
 import { cwd } from 'process'
@@ -27,6 +22,27 @@ import { createSignal } from 'src/utils/signal.js'
 type RegisteredHookMatcher = HookCallbackMatcher | PluginHookMatcher
 
 import type { SessionId } from 'src/types/ids.js'
+
+// Local stand-ins for the removed OpenTelemetry types. Telemetry state is
+// retained structurally (always null at runtime) so the global state shape
+// and its accessors stay stable.
+export type Attributes = Record<
+  string,
+  string | number | boolean | undefined
+>
+export type MetricOptions = Record<string, unknown>
+export type Meter = {
+  createCounter(
+    name: string,
+    options?: MetricOptions,
+  ): { add(value: number, attributes?: Attributes): void }
+}
+export type OTelLogger = {
+  emit(record: { body: string; attributes?: unknown }): void
+}
+export type LoggerProvider = unknown
+export type MeterProvider = unknown
+export type BasicTracerProvider = unknown
 
 // DO NOT ADD MORE STATE HERE - BE JUDICIOUS WITH GLOBAL STATE
 
@@ -102,7 +118,7 @@ type State = {
   parentSessionId: SessionId | undefined
   // Logger state
   loggerProvider: LoggerProvider | null
-  eventLogger: ReturnType<typeof logs.getLogger> | null
+  eventLogger: OTelLogger | null
   // Meter provider state
   meterProvider: MeterProvider | null
   // Tracer provider state
@@ -1030,13 +1046,11 @@ export function setLoggerProvider(provider: LoggerProvider | null): void {
   STATE.loggerProvider = provider
 }
 
-export function getEventLogger(): ReturnType<typeof logs.getLogger> | null {
+export function getEventLogger(): OTelLogger | null {
   return STATE.eventLogger
 }
 
-export function setEventLogger(
-  logger: ReturnType<typeof logs.getLogger> | null,
-): void {
+export function setEventLogger(logger: OTelLogger | null): void {
   STATE.eventLogger = logger
 }
 

@@ -63,7 +63,7 @@ export function EnterPlanModePermissionRequest(t0) {
   }
   let t4;
   if ($[7] === Symbol.for("react.memo_cache_sentinel")) {
-    t4 = <Box marginTop={1}><Text dimColor={true}>No code changes will be made until you approve the plan.</Text></Box>;
+    t4 = <Box marginTop={1}><Text dimColor={true}>在你批准计划之前不会修改任何代码。</Text></Box>;
     $[7] = t4;
   } else {
     t4 = $[7];
@@ -71,7 +71,7 @@ export function EnterPlanModePermissionRequest(t0) {
   let t5;
   if ($[8] === Symbol.for("react.memo_cache_sentinel")) {
     t5 = {
-      label: "Yes, enter plan mode",
+      label: "是，进入计划模式",
       value: "yes" as const
     };
     $[8] = t5;
@@ -81,7 +81,7 @@ export function EnterPlanModePermissionRequest(t0) {
   let t6;
   if ($[9] === Symbol.for("react.memo_cache_sentinel")) {
     t6 = [t5, {
-      label: "No, start implementing now",
+      label: "否，直接开始实现",
       value: "no" as const
     }];
     $[9] = t6;

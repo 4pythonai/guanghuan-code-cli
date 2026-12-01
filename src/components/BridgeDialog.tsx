@@ -1,6 +1,5 @@
 import { c as _c } from "react/compiler-runtime";
 import { basename } from 'path';
-import { toString as qrToString } from 'qrcode';
 import * as React from 'react';
 import { useEffect, useState } from 'react';
 import { getOriginalCwd } from '../bootstrap/state.js';
@@ -64,15 +63,8 @@ export function BridgeDialog(t0) {
   let t5;
   if ($[3] !== displayUrl || $[4] !== showQR) {
     t4 = () => {
-      if (!showQR || !displayUrl) {
-        setQrText("");
-        return;
-      }
-      qrToString(displayUrl, {
-        type: "utf8",
-        errorCorrectionLevel: "L",
-        small: true
-      }).then(setQrText).catch(() => setQrText(""));
+      // QR display was removed with the qrcode dependency.
+      setQrText("");
     };
     t5 = [showQR, displayUrl];
     $[3] = displayUrl;

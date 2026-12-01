@@ -127,8 +127,10 @@ import type {
   SDKControlMcpSetServersResponse,
   SDKControlReloadPluginsResponse,
 } from 'src/entrypoints/sdk/controlTypes.js'
-import type { PermissionMode } from '@anthropic-ai/claude-agent-sdk'
-import type { PermissionMode as InternalPermissionMode } from 'src/types/permissions.js'
+import type {
+  InternalPermissionMode,
+  PermissionMode,
+} from 'src/types/permissions.js'
 import { cwd } from 'process'
 import { getCwd } from 'src/utils/cwd.js'
 import omit from 'lodash-es/omit.js'
@@ -192,7 +194,6 @@ import { OAuthService } from 'src/services/oauth/index.js'
 import { installOAuthTokens } from 'src/cli/handlers/auth.js'
 import { getAPIProvider } from 'src/utils/model/providers.js'
 import type { HookCallbackMatcher } from 'src/types/hooks.js'
-import { AwsAuthStatusManager } from 'src/utils/awsAuthStatusManager.js'
 import type { HookEvent } from 'src/entrypoints/agentSdkTypes.js'
 import {
   registerHookCallbacks,
@@ -1105,22 +1106,6 @@ function runHeadlessStreaming(
     lastEmitted: null,
     pendingSuggestion: null,
     pendingLastEmittedEntry: null,
-  }
-
-  // Set up AWS auth status listener if enabled
-  let unsubscribeAuthStatus: (() => void) | undefined
-  if (options.enableAuthStatus) {
-    const authStatusManager = AwsAuthStatusManager.getInstance()
-    unsubscribeAuthStatus = authStatusManager.subscribe(status => {
-      output.enqueue({
-        type: 'auth_status',
-        isAuthenticating: status.isAuthenticating,
-        output: status.output,
-        error: status.error,
-        uuid: randomUUID(),
-        session_id: getSessionId(),
-      })
-    })
   }
 
   // Set up rate limit status listener to emit SDKRateLimitEvent for all status changes.
@@ -4502,18 +4487,14 @@ async function handleInitializeRequest(
   // This will get notified of changes, but we also want to send the
   // initial state.
   if (enableAuthStatus) {
-    const authStatusManager = AwsAuthStatusManager.getInstance()
-    const status = authStatusManager.getStatus()
-    if (status) {
-      output.enqueue({
-        type: 'auth_status',
-        isAuthenticating: status.isAuthenticating,
-        output: status.output,
-        error: status.error,
-        uuid: randomUUID(),
-        session_id: getSessionId(),
-      })
-    }
+    output.enqueue({
+      type: 'auth_status',
+      isAuthenticating: false,
+      output: undefined,
+      error: undefined,
+      uuid: randomUUID(),
+      session_id: getSessionId(),
+    })
   }
 }
 

@@ -1,5 +1,4 @@
 import chalk from 'chalk'
-import { toString as qrToString } from 'qrcode'
 import {
   BRIDGE_FAILED_INDICATOR,
   BRIDGE_READY_INDICATOR,
@@ -27,16 +26,9 @@ import type {
   SpawnMode,
 } from './types.js'
 
-const QR_OPTIONS = {
-  type: 'utf8' as const,
-  errorCorrectionLevel: 'L' as const,
-  small: true,
-}
-
-/** Generate a QR code and return its lines. */
-async function generateQr(url: string): Promise<string[]> {
-  const qr = await qrToString(url, QR_OPTIONS)
-  return qr.split('\n').filter((line: string) => line.length > 0)
+/** QR display was removed with the qrcode dependency. */
+async function generateQr(_url: string): Promise<string[]> {
+  return []
 }
 
 export function createBridgeLogger(options: {

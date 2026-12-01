@@ -1,0 +1,25 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": []
+  },
+  "include": [
+    "src/globals.d.ts",
+    "src/services/analytics/*.ts",
+    "src/services/tokenEstimation.ts",
+    "src/services/api/client.ts",
+    "src/services/api/withRetry.ts",
+    "src/services/api/claude.ts",
+    "src/utils/auth.ts",
+    "src/utils/betas.ts",
+    "src/bootstrap/state.ts",
+    "src/utils/telemetryAttributes.ts",
+    "src/utils/telemetry/events.ts",
+    "src/state/onChangeAppState.ts",
+    "src/main.tsx",
+    "src/commands/logout/logout.tsx",
+    "src/entrypoints/init.ts",
+    "src/utils/model/agent.ts",
+    "src/utils/model/modelStrings.ts"
+  ]
+}
