@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Development commands
 
 - `bun install` — install dependencies and local shim packages.
-- `bun run dev` — start the Doge Code CLI/TUI through the normal bootstrap entry.
+- `bun run dev` — start the 光环Agent CLI/TUI through the normal bootstrap entry.
 - `bun run start` — alias of the main development entrypoint.
 - `bun run version` — verify the CLI boots and prints the current version.
 - `bun run dev:restore-check` — run the restoration workspace check entrypoint.

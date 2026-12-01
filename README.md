@@ -1,4 +1,4 @@
-# Doge Code
+# 光环Agent
 
 > Claude Code 的一个 Fork。不是官方正史，而是平行世界番外篇；不是萌豚整活仓库，而是“认真修、顺手发癫一点点”的工程分支。
 
@@ -15,7 +15,7 @@
 
 ## 这是什么
 
-[`Doge Code`](README.md) 基于一份还原后的 [`Claude Code`](README.md) 源码树继续修改而来。
+[`光环Agent`](README.md) 基于一份还原后的 [`Claude Code`](README.md) 源码树继续修改而来。
 
 可以把它理解为：
 
@@ -26,7 +26,7 @@
 如果用 ACG 比喻，大概属于：
 
 - 原作：[`Claude Code`](README.md)
-- 本作：[`Doge Code`](README.md)
+- 本作：[`光环Agent`](README.md)
 - 定位：不是官方 BD 修正集，而是高强度民间魔改但努力保持剧情逻辑自洽的外传 OVA
 
 ## 当前定位
@@ -44,7 +44,7 @@
 
 ## 与原版 Claude Code 的数据隔离
 
-[`Doge Code`](README.md) 默认**不应**与原版 [`Claude Code`](README.md) 共用配置和缓存目录。
+[`光环Agent`](README.md) 默认**不应**与原版 [`Claude Code`](README.md) 共用配置和缓存目录。
 
 当前 Fork 已明确把默认用户目录收口到：
 
@@ -53,17 +53,17 @@
 
 这样做的目的，是避免以下问题：
 
-- 原版 [`Claude Code`](README.md) 的登录态污染 [`Doge Code`](README.md)
+- 原版 [`Claude Code`](README.md) 的登录态污染 [`光环Agent`](README.md)
 - 原版保存的 endpoint / token / model 配置影响 Doge 的代理转接逻辑
 - 两边共用 [`.claude.json`](README.md) 或 [`.claude/`](README.md) 导致奇怪的网络、认证、模型或 UI 异常
 
-如果用户以前装过原版 [`Claude Code`](README.md)，再运行 [`Doge Code`](README.md) 时出现“明明没这么配却读到了旧配置”的现象，通常就是历史数据混用导致的。
+如果用户以前装过原版 [`Claude Code`](README.md)，再运行 [`光环Agent`](README.md) 时出现“明明没这么配却读到了旧配置”的现象，通常就是历史数据混用导致的。
 
 建议：
 
 - 原版继续使用它自己的 [`.claude`](README.md) / [`.claude.json`](README.md)
-- [`Doge Code`](README.md) 使用 [`.doge`](README.md) 目录
-- 如需手动指定，也可以通过 [`CLAUDE_CONFIG_DIR`](README.md) 为 [`Doge Code`](README.md) 指向独立目录
+- [`光环Agent`](README.md) 使用 [`.doge`](README.md) 目录
+- 如需手动指定，也可以通过 [`CLAUDE_CONFIG_DIR`](README.md) 为 [`光环Agent`](README.md) 指向独立目录
 
 一句话总结：
 
@@ -71,7 +71,7 @@
 
 ## OpenAI 兼容接口说明
 
-[`Doge Code`](README.md) 正在加入一个“中间转接层”模式，用来让内部仍按 Anthropic Messages 结构工作的主逻辑，转发到 OpenAI Chat Completions 接口。
+[`光环Agent`](README.md) 正在加入一个“中间转接层”模式，用来让内部仍按 Anthropic Messages 结构工作的主逻辑，转发到 OpenAI Chat Completions 接口。
 
 目标行为是：
 
@@ -101,7 +101,7 @@
 因此你会看到两类差异同时存在：
 
 - 来自恢复过程的 shim、fallback、兼容层
-- 来自 Doge Code 的主动魔改
+- 来自 光环Agent 的主动魔改
 
 这两类改动都是真实存在的，不建议把当前代码误判成“官方上游源码镜像”。
 
@@ -111,7 +111,7 @@
 - [`bun install`](README.md) 可用于安装依赖
 - [`bun run dev`](README.md) 可用于启动恢复后的 CLI/TUI
 - [`bun run version`](README.md) 可用于输出当前版本信息
-- 项目已被继续改造成 [`Doge Code`](README.md) 分支，部分行为和 UI 已不再与原始 Claude Code 一致
+- 项目已被继续改造成 [`光环Agent`](README.md) 分支，部分行为和 UI 已不再与原始 Claude Code 一致
 - 部分区域仍保留恢复期 fallback，因此行为可能与上游实现不同
 - OpenAI API 格式转接功能仍在开发中，当前并非完全稳定
 
@@ -210,7 +210,7 @@ bun link
 - [`bun install`](README.md)：同步依赖变化
 - [`bun link`](README.md)：刷新全局 link 注册，确保命令入口与当前源码一致
 
-如果你本地就是长期用源码目录跑 [`Doge Code`](README.md)，这基本就是“源码级更新”的标准姿势。
+如果你本地就是长期用源码目录跑 [`光环Agent`](README.md)，这基本就是“源码级更新”的标准姿势。
 
 ### 一个推荐工作流
 
@@ -235,7 +235,7 @@ doge
 
 ## 命令与包名
 
-运行 [`Doge Code`](README.md) CLI：
+运行 [`光环Agent`](README.md) CLI：
 
 ```bash
 bun run dev
@@ -306,7 +306,7 @@ bun run version
 
 ## 说明与免责声明
 
-- 本仓库是 [`Claude Code`](README.md) 的 Fork：[`Doge Code`](README.md)
+- 本仓库是 [`Claude Code`](README.md) 的 Fork：[`光环Agent`](README.md)
 - 它包含恢复期代码与后续 Fork 改动，不代表官方立场
 - 如果某些行为看起来“很像官方，但又不完全像”，那通常不是你看错了，而是这确实是恢复版 + 魔改版的叠加态
 - 如果某些文案偶尔带一点 ACG 味，那是彩蛋，不是类型系统坏掉了（至少不全是）

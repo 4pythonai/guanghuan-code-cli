@@ -7,9 +7,9 @@ import { isEnvDefinedFalsy } from '../utils/envUtils.js'
 import { getAPIProvider } from '../utils/model/providers.js'
 import { getWorkload } from '../utils/workloadContext.js'
 
-const DEFAULT_PREFIX = `You are Doge Code, a CLI coding agent.`
-const AGENT_SDK_CLAUDE_CODE_PRESET_PREFIX = `You are Doge Code, a CLI coding agent running within the Claude Agent SDK.`
-const AGENT_SDK_PREFIX = `You are a Doge Code agent, built on Anthropic's Claude Agent SDK.`
+const DEFAULT_PREFIX = `You are 光环Agent, a CLI coding agent.`
+const AGENT_SDK_CLAUDE_CODE_PRESET_PREFIX = `You are 光环Agent, a CLI coding agent running within the Claude Agent SDK.`
+const AGENT_SDK_PREFIX = `You are a 光环Agent, built on Anthropic's Claude Agent SDK.`
 
 const CLI_SYSPROMPT_PREFIX_VALUES = [
   DEFAULT_PREFIX,
