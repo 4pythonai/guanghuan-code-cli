@@ -54,8 +54,7 @@ export function isEnvDefinedFalsy(
  * ~30 gates across the codebase.
  *
  * Checks argv directly (in addition to the env var) because several gates
- * run before main.tsx's action handler sets CLAUDE_CODE_SIMPLE=1 from --bare
- * — notably startKeychainPrefetch() at main.tsx top-level.
+ * run before main.tsx's action handler sets CLAUDE_CODE_SIMPLE=1 from --bare.
  */
 export function isBareMode(): boolean {
   return (

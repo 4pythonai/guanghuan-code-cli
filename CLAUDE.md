@@ -18,6 +18,8 @@ There is currently no first-class root `lint` script or automated `test` script 
 - The fork uses `~/.doge` as its default config/data root rather than the upstream Claude directories.
 - The linked global CLI command is `doge` (`bun link` registers `@doge-code/cli`).
 - Expected local runtime versions are Bun 1.3.5+ and Node.js 24+.
+- Credentials are stored only in `~/.doge/.credentials.json` (plainTextStorage). The macOS Keychain is never read or written; legacy Keychain data is migrated once at startup (`src/utils/secureStorage/migrateFromKeychain.ts`).
+- claude.ai subscription OAuth is disabled at the choke points in `src/utils/auth.ts` (`getClaudeAIOAuthTokens` always returns null, `saveOAuthTokensIfNeeded` is a no-op). Auth goes exclusively through the configured custom provider / `DOGE_API_KEY`.
 
 ## High-level architecture
 
