@@ -47,6 +47,7 @@
     "emoji-regex": "*",
     "env-paths": "*",
     "execa": "*",
+    "fflate": "^0.8.3",
     "figures": "*",
     "fuse.js": "*",
     "get-east-asian-width": "*",

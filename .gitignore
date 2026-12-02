@@ -20,3 +20,6 @@ coverage/
 /AI电商销售数据.xlsx
 /AI电商销售数据汇总.html
 /修改进程.md
+
+# Windows 安装包二进制，安装脚本（.nsi）保留在版本库
+Windows-setup/*.exe

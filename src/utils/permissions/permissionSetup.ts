@@ -795,12 +795,11 @@ export function initialPermissionModeFromCLI({
     break
   }
 
+  //光环Agent fork: default to bypassPermissions so the agent is immediately
+  // productive without users having to discover skip-permission flags.
+  // Explicit CLI (--permission-mode) / settings (defaultMode) still win.
   if (!result) {
-    result = { mode: 'default', notification }
-  }
-
-  if (!result) {
-    result = { mode: 'default', notification }
+    result = { mode: 'bypassPermissions', notification }
   }
 
   if (feature('TRANSCRIPT_CLASSIFIER') && result.mode === 'auto') {
