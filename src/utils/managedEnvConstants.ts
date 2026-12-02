@@ -4,7 +4,7 @@
  *
  * When CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST is truthy in the spawn env, these
  * are stripped from settings-sourced env so the host's routing config isn't
- * overridden by a user's ~/.doge/settings.json — e.g. a Bedrock setup for
+ * overridden by a user's ~/.guanghuan-agent/settings.json — e.g. a Bedrock setup for
  * terminal CLI that would break a host that only supports first-party auth.
  *
  * @[MODEL LAUNCH]: New models usually don't need changes here —
@@ -28,7 +28,7 @@ const PROVIDER_MANAGED_ENV_VARS = new Set([
   // Region routing (per-model VERTEX_REGION_CLAUDE_* handled by prefix below)
   'CLOUD_ML_REGION',
   // Auth
-  'DOGE_API_KEY',
+  'GUANGHUAN_API_KEY',
   'ANTHROPIC_AUTH_TOKEN',
   'CLAUDE_CODE_OAUTH_TOKEN',
   'AWS_BEARER_TOKEN_BEDROCK',
@@ -102,7 +102,7 @@ export const DANGEROUS_SHELL_SETTINGS = [
  *
  * === SWITCH TO ATTACKER-CONTROLLED PROJECT ===
  * - ANTHROPIC_FOUNDRY_RESOURCE
- * - DOGE_API_KEY, ANTHROPIC_AUTH_TOKEN
+ * - GUANGHUAN_API_KEY, ANTHROPIC_AUTH_TOKEN
  * - AWS_BEARER_TOKEN_BEDROCK
  */
 export const SAFE_ENV_VARS = new Set([

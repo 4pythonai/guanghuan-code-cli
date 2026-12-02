@@ -30,7 +30,7 @@ import { isEnvTruthy } from '../../utils/envUtils.js'
  * Environment variables for different client types:
  *
  * Direct API:
- * - DOGE_API_KEY: Required for direct API access
+ * - GUANGHUAN_API_KEY: Required for direct API access
  *
  * Foundry (Azure):
  * - ANTHROPIC_FOUNDRY_RESOURCE: Your Azure resource name (e.g., 'my-resource')

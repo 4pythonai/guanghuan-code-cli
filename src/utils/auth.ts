@@ -64,8 +64,8 @@ const DEFAULT_API_KEY_HELPER_TTL = 5 * 60 * 1000
 
 /**
  * CCR and Claude Desktop spawn the CLI with OAuth and should never fall back
- * to the user's ~/.doge/settings.json API-key config (apiKeyHelper,
- * env.DOGE_API_KEY, env.ANTHROPIC_AUTH_TOKEN). Those settings exist for
+ * to the user's ~/.guanghuan-agent/settings.json API-key config (apiKeyHelper,
+ * env.GUANGHUAN_API_KEY, env.ANTHROPIC_AUTH_TOKEN). Those settings exist for
  * the user's terminal CLI, not managed sessions. Without this guard, a user
  * who runs `claude` in their terminal with an API key sees every CCD session
  * also use that key — and fail if it's stale/wrong-org.
@@ -87,7 +87,7 @@ export function isAnthropicAuthEnabled(): boolean {
   // local auth-injecting proxy. The launcher sets CLAUDE_CODE_OAUTH_TOKEN as a
   // placeholder iff the local side is a subscriber (so the remote includes the
   // oauth-2025 beta header to match what the proxy will inject). The remote's
-  // ~/.claude settings (apiKeyHelper, settings.env.DOGE_API_KEY) MUST NOT
+  // ~/.claude settings (apiKeyHelper, settings.env.GUANGHUAN_API_KEY) MUST NOT
   // flip this — they'd cause a header mismatch with the proxy and a bogus
   // "invalid x-api-key" from the API. See src/ssh/sshAuthProxy.ts.
   if (process.env.ANTHROPIC_UNIX_SOCKET) {
@@ -113,7 +113,7 @@ export function isAnthropicAuthEnabled(): boolean {
     skipRetrievingKeyFromApiKeyHelper: true,
   })
   const hasExternalApiKey =
-    apiKeySource === 'DOGE_API_KEY' || apiKeySource === 'apiKeyHelper'
+    apiKeySource === 'GUANGHUAN_API_KEY' || apiKeySource === 'apiKeyHelper'
 
   // Disable Anthropic auth if:
   // 1. Using 3rd party services (Bedrock/Vertex/Foundry)
@@ -188,7 +188,7 @@ export function getAuthTokenSource() {
 }
 
 export type ApiKeySource =
-  | 'DOGE_API_KEY'
+  | 'GUANGHUAN_API_KEY'
   | 'apiKeyHelper'
   | '/login managed key'
   | 'none'
@@ -211,12 +211,12 @@ export function getAnthropicApiKeyWithSource(
   key: null | string
   source: ApiKeySource
 } {
-  // --bare: hermetic auth. Only DOGE_API_KEY env or apiKeyHelper from
+  // --bare: hermetic auth. Only GUANGHUAN_API_KEY env or apiKeyHelper from
   // the --settings flag. Never touches keychain, config file, or approval
   // lists. 3P (Bedrock/Vertex/Foundry) uses provider creds, not this path.
   if (isBareMode()) {
-    if (process.env.DOGE_API_KEY) {
-      return { key: process.env.DOGE_API_KEY, source: 'DOGE_API_KEY' }
+    if (process.env.GUANGHUAN_API_KEY) {
+      return { key: process.env.GUANGHUAN_API_KEY, source: 'GUANGHUAN_API_KEY' }
     }
     if (getConfiguredApiKeyHelper()) {
       return {
@@ -229,11 +229,11 @@ export function getAnthropicApiKeyWithSource(
     return { key: null, source: 'none' }
   }
 
-  // On homespace, don't use DOGE_API_KEY (use Console key instead)
+  // On homespace, don't use GUANGHUAN_API_KEY (use Console key instead)
   // https://anthropic.slack.com/archives/C08428WSLKV/p1747331773214779
   const apiKeyEnv = isRunningOnHomespace()
     ? undefined
-    : process.env.DOGE_API_KEY
+    : process.env.GUANGHUAN_API_KEY
 
   const persistedCustomApiKey = readCustomApiStorage().apiKey
   const effectiveApiKeyEnv = apiKeyEnv || persistedCustomApiKey
@@ -243,7 +243,7 @@ export function getAnthropicApiKeyWithSource(
   if (preferThirdPartyAuthentication() && effectiveApiKeyEnv) {
     return {
       key: effectiveApiKeyEnv,
-      source: 'DOGE_API_KEY',
+      source: 'GUANGHUAN_API_KEY',
     }
   }
 
@@ -253,7 +253,7 @@ export function getAnthropicApiKeyWithSource(
     if (apiKeyFromFd) {
       return {
         key: apiKeyFromFd,
-        source: 'DOGE_API_KEY',
+        source: 'GUANGHUAN_API_KEY',
       }
     }
 
@@ -263,14 +263,14 @@ export function getAnthropicApiKeyWithSource(
       !process.env.CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR
     ) {
       throw new Error(
-        'DOGE_API_KEY or CLAUDE_CODE_OAUTH_TOKEN env var is required',
+        'GUANGHUAN_API_KEY or CLAUDE_CODE_OAUTH_TOKEN env var is required',
       )
     }
 
     if (effectiveApiKeyEnv) {
       return {
         key: effectiveApiKeyEnv,
-        source: 'DOGE_API_KEY',
+        source: 'GUANGHUAN_API_KEY',
       }
     }
 
@@ -280,7 +280,7 @@ export function getAnthropicApiKeyWithSource(
       source: 'none',
     }
   }
-  // Check for DOGE_API_KEY before checking the apiKeyHelper or /login-managed key
+  // Check for GUANGHUAN_API_KEY before checking the apiKeyHelper or /login-managed key
   if (
     effectiveApiKeyEnv &&
     getGlobalConfig().customApiKeyResponses?.approved?.includes(
@@ -289,7 +289,7 @@ export function getAnthropicApiKeyWithSource(
   ) {
     return {
       key: effectiveApiKeyEnv,
-      source: 'DOGE_API_KEY',
+      source: 'GUANGHUAN_API_KEY',
     }
   }
 
@@ -298,7 +298,7 @@ export function getAnthropicApiKeyWithSource(
   if (apiKeyFromFd) {
     return {
       key: apiKeyFromFd,
-      source: 'DOGE_API_KEY',
+      source: 'GUANGHUAN_API_KEY',
     }
   }
 
@@ -335,7 +335,7 @@ export function getAnthropicApiKeyWithSource(
 /**
  * Get the configured apiKeyHelper from settings.
  * In bare mode, only the --settings flag source is consulted — apiKeyHelper
- * from ~/.doge/settings.json or project settings is ignored.
+ * from ~/.guanghuan-agent/settings.json or project settings is ignored.
  */
 export function getConfiguredApiKeyHelper(): string | undefined {
   if (isBareMode()) {
@@ -543,7 +543,7 @@ export const getApiKeyFromConfigOrMacOSKeychain = memoize(
   (): { key: string; source: ApiKeySource } | null => {
     if (isBareMode()) return null
 
-    // Doge fork: no Keychain reads — config file only.
+    // GuanghuanAgent fork: no Keychain reads — config file only.
     const config = getGlobalConfig()
     if (!config.primaryApiKey) {
       return null
@@ -565,7 +565,7 @@ export async function saveApiKey(apiKey: string): Promise<void> {
     )
   }
 
-  // Doge fork: no Keychain writes — config file only.
+  // GuanghuanAgent fork: no Keychain writes — config file only.
   logEvent('tengu_api_key_saved_to_config', {})
 
   const normalizedKey = normalizeApiKeyForConfig(apiKey)
@@ -599,7 +599,7 @@ export function isCustomApiKeyApproved(apiKey: string): boolean {
 }
 
 export async function removeApiKey(): Promise<void> {
-  // Doge fork: no Keychain cleanup needed — config file only.
+  // GuanghuanAgent fork: no Keychain cleanup needed — config file only.
   saveGlobalConfig(current => ({
     ...current,
     primaryApiKey: undefined,
@@ -614,15 +614,15 @@ export function saveOAuthTokensIfNeeded(tokens: OAuthTokens): {
   success: boolean
   warning?: string
 } {
-  // Doge fork: no claude.ai subscription support — never persist OAuth tokens.
+  // GuanghuanAgent fork: no claude.ai subscription support — never persist OAuth tokens.
   logEvent('tengu_oauth_tokens_not_claude_ai', {})
   return { success: true }
 }
 
 export const getClaudeAIOAuthTokens = memoize((): OAuthTokens | null => {
-  // Doge fork: no claude.ai subscription support — no OAuth tokens from env,
+  // GuanghuanAgent fork: no claude.ai subscription support — no OAuth tokens from env,
   // file descriptors, or the credentials file. Auth always goes through the
-  // configured custom provider / DOGE_API_KEY.
+  // configured custom provider / GUANGHUAN_API_KEY.
   return null
 })
 
@@ -724,7 +724,7 @@ async function handleOAuth401ErrorImpl(
  * (which don't hit the keychain), and only uses async for storage reads.
  */
 export async function getClaudeAIOAuthTokensAsync(): Promise<OAuthTokens | null> {
-  // Doge fork: no claude.ai subscription support — same as the sync variant.
+  // GuanghuanAgent fork: no claude.ai subscription support — same as the sync variant.
   return null
 }
 

@@ -1440,7 +1440,7 @@ export const SettingsPluginEntrySchema = lazySchema(() =>
  *   "version": "1.2.0",
  *   "installedAt": "2024-01-15T10:30:00Z",
  *   "marketplace": "anthropic-tools",
- *   "installPath": "/home/user/.doge/plugins/installed/anthropic-tools/code-formatter"
+ *   "installPath": "/home/user/.guanghuan-agent/plugins/installed/anthropic-tools/code-formatter"
  * }
  */
 export const InstalledPluginSchema = lazySchema(() =>
@@ -1496,9 +1496,9 @@ export const InstalledPluginsFileSchemaV1 = lazySchema(() =>
  *
  * Plugins can be installed at different scopes:
  * - managed: Enterprise/system-wide (read-only, platform-specific paths)
- * - user: User's global settings (~/.doge/settings.json)
- * - project: Shared project settings ($project/.doge/settings.json)
- * - local: Personal project overrides ($project/.doge/settings.local.json)
+ * - user: User's global settings (~/.guanghuan-agent/settings.json)
+ * - project: Shared project settings ($project/.guanghuan-agent/settings.json)
+ * - local: Personal project overrides ($project/.guanghuan-agent/settings.local.json)
  *
  * Note: 'flag' scope plugins (from --settings) are session-only and
  * are NOT persisted to installed_plugins.json.
@@ -1585,7 +1585,7 @@ export const InstalledPluginsFileSchema = lazySchema(() =>
  * Example entry:
  * {
  *   "source": { "source": "github", "repo": "anthropic/claude-plugins" },
- *   "installLocation": "/home/user/.doge/plugins/cached/marketplaces/anthropic-tools",
+ *   "installLocation": "/home/user/.guanghuan-agent/plugins/cached/marketplaces/anthropic-tools",
  *   "lastUpdated": "2024-01-15T10:30:00Z"
  * }
  */

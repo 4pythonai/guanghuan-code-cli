@@ -11,15 +11,15 @@ import {
 import { clearPluginOutputStyleCache } from '../utils/plugins/loadPluginOutputStyles.js'
 
 /**
- * Loads markdown files from .doge/output-styles directories throughout the project
- * and from ~/.doge/output-styles directory and converts them to output styles.
+ * Loads markdown files from .guanghuan-agent/output-styles directories throughout the project
+ * and from ~/.guanghuan-agent/output-styles directory and converts them to output styles.
  *
  * Each filename becomes a style name, and the file content becomes the style prompt.
  * The frontmatter provides name and description.
  *
  * Structure:
- * - Project .doge/output-styles/*.md -> project styles
- * - User ~/.doge/output-styles/*.md -> user styles (overridden by project styles)
+ * - Project .guanghuan-agent/output-styles/*.md -> project styles
+ * - User ~/.guanghuan-agent/output-styles/*.md -> user styles (overridden by project styles)
  *
  * @param cwd Current working directory for project directory traversal
  */

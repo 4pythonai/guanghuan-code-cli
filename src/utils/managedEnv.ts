@@ -28,7 +28,7 @@ function withoutSSHTunnelVars(
   const {
     ANTHROPIC_UNIX_SOCKET: _1,
     ANTHROPIC_BASE_URL: _2,
-    DOGE_API_KEY: _3,
+    GUANGHUAN_API_KEY: _3,
     ANTHROPIC_AUTH_TOKEN: _4,
     CLAUDE_CODE_OAUTH_TOKEN: _5,
     ...rest
@@ -40,7 +40,7 @@ function withoutSSHTunnelVars(
  * When the host owns inference routing (sets
  * CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST in spawn env), strip
  * provider-selection / model-default vars from settings-sourced env so a
- * user's ~/.doge/settings.json can't redirect requests away from the
+ * user's ~/.guanghuan-agent/settings.json can't redirect requests away from the
  * host-configured provider.
  */
 function withoutHostManagedProviderVars(
@@ -94,7 +94,7 @@ function filterSettingsEnv(
 /**
  * Trusted setting sources whose env vars can be applied before the trust dialog.
  *
- * - userSettings (~/.doge/settings.json): controlled by the user, not project-specific
+ * - userSettings (~/.guanghuan-agent/settings.json): controlled by the user, not project-specific
  * - flagSettings (--settings CLI flag or SDK inline settings): explicitly passed by the user
  * - policySettings (managed settings from enterprise API or local managed-settings.json):
  *   controlled by IT/admin (highest priority, cannot be overridden)
@@ -139,7 +139,7 @@ export function applySafeConfigEnvironmentVariables(): void {
 
   // Apply ALL env vars from trusted setting sources, policySettings last.
   // Gate on isSettingSourceEnabled so SDK settingSources: [] (isolation mode)
-  // doesn't get clobbered by ~/.doge/settings.json env (gh#217). policy/flag
+  // doesn't get clobbered by ~/.guanghuan-agent/settings.json env (gh#217). policy/flag
   // sources are always enabled, so this only ever filters userSettings.
   for (const source of TRUSTED_SETTING_SOURCES) {
     if (source === 'policySettings') continue
@@ -205,7 +205,7 @@ function applyPersistedCustomApiEndpointEnv(): void {
   const currentProvider = readCurrentCustomApiProvider()
 
   delete process.env.ANTHROPIC_BASE_URL
-  delete process.env.DOGE_API_KEY
+  delete process.env.GUANGHUAN_API_KEY
   delete process.env.ANTHROPIC_MODEL
 
   if (currentProvider?.baseURL) {
@@ -213,7 +213,7 @@ function applyPersistedCustomApiEndpointEnv(): void {
   }
 
   if (currentProvider?.apiKey) {
-    process.env.DOGE_API_KEY = currentProvider.apiKey
+    process.env.GUANGHUAN_API_KEY = currentProvider.apiKey
   }
 
   if (currentProvider?.model) {

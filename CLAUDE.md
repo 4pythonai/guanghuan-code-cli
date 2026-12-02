@@ -15,11 +15,11 @@ There is currently no first-class root `lint` script or automated `test` script 
 ## Project-specific runtime notes
 
 - This repository is a restored and modified fork of Claude Code, not a pristine upstream source checkout.
-- The fork uses `~/.doge` as its default config/data root rather than the upstream Claude directories.
-- The linked global CLI command is `doge` (`bun link` registers `@doge-code/cli`).
+- The fork uses `~/.guanghuan-agent` as its default config/data root rather than the upstream Claude directories. The pre-rebrand `~/.doge` root is migrated there once at startup (`src/utils/migrateLegacyConfigDir.ts`); `CLAUDE_CONFIG_DIR` still overrides everything.
+- The linked global CLI command is `ghagent` (`bun link` registers `@guanghuan-agent/cli`).
 - Expected local runtime versions are Bun 1.3.5+ and Node.js 24+.
-- Credentials are stored only in `~/.doge/.credentials.json` (plainTextStorage). The macOS Keychain is never read or written; legacy Keychain data is migrated once at startup (`src/utils/secureStorage/migrateFromKeychain.ts`).
-- claude.ai subscription OAuth is disabled at the choke points in `src/utils/auth.ts` (`getClaudeAIOAuthTokens` always returns null, `saveOAuthTokensIfNeeded` is a no-op). Auth goes exclusively through the configured custom provider / `DOGE_API_KEY`.
+- Credentials are stored only in `~/.guanghuan-agent/.credentials.json` (plainTextStorage). The macOS Keychain is never read or written; legacy Keychain data is migrated once at startup (`src/utils/secureStorage/migrateFromKeychain.ts`).
+- claude.ai subscription OAuth is disabled at the choke points in `src/utils/auth.ts` (`getClaudeAIOAuthTokens` always returns null, `saveOAuthTokensIfNeeded` is a no-op). Auth goes exclusively through the configured custom provider / `GUANGHUAN_API_KEY`.
 
 ## High-level architecture
 

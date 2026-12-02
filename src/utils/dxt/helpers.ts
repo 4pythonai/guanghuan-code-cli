@@ -1,5 +1,5 @@
 /**
- * DXT manifest helpers (Doge fork).
+ * DXT manifest helpers (GuanghuanAgent fork).
  *
  * @anthropic-ai/mcpb was removed along with remote plugin bundling support.
  * Manifest validation is now a shallow structural check — enough to read

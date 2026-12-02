@@ -8,8 +8,8 @@ import { plainTextStorage } from './plainTextStorage.js'
 import type { SecureStorageData } from './types.js'
 
 /**
- * Doge fork: one-time migration of legacy macOS Keychain credentials into
- * ~/.doge/.credentials.json.
+ * GuanghuanAgent fork: one-time migration of legacy macOS Keychain credentials into
+ * ~/.guanghuan-agent/.credentials.json.
  *
  * Before this fork stopped using the Keychain, secure storage held a single
  * JSON blob under the "Claude Code-credentials" service entry:
@@ -57,7 +57,7 @@ export function migrateKeychainToPlainText(): void {
             return
           }
           logForDebugging(
-            '[keychain-migration] migrated Keychain credentials to ~/.doge/.credentials.json',
+            '[keychain-migration] migrated Keychain credentials to ~/.guanghuan-agent/.credentials.json',
           )
         }
       } else {

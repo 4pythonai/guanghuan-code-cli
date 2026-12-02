@@ -98,9 +98,9 @@ function ModelPickerWrapper(t0) {
           delete process.env.ANTHROPIC_BASE_URL;
         }
         if (selectedProvider?.apiKey) {
-          process.env.DOGE_API_KEY = selectedProvider.apiKey;
+          process.env.GUANGHUAN_API_KEY = selectedProvider.apiKey;
         } else {
-          delete process.env.DOGE_API_KEY;
+          delete process.env.GUANGHUAN_API_KEY;
         }
         if (selectedProvider?.model) {
           process.env.ANTHROPIC_MODEL = selectedProvider.model;

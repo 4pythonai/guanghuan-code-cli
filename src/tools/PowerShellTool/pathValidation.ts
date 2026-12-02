@@ -884,7 +884,7 @@ function isPathAllowed(
 
   // 2. For write/create operations, check internal editable paths (plan files, scratchpad, agent memory, job dirs)
   // This MUST come before checkPathSafetyForAutoEdit since .claude is a dangerous directory
-  // and internal editable paths live under ~/.doge/ — matching the ordering in
+  // and internal editable paths live under ~/.guanghuan-agent/ — matching the ordering in
   // checkWritePermissionForTool (filesystem.ts step 1.5)
   if (operationType !== 'read') {
     const internalEditResult = checkEditableInternalPath(resolvedPath, {})
@@ -1439,7 +1439,7 @@ function extractPathsFromCommand(cmd: ParsedCommandElement): {
       } else if (matchesParam(paramLower, valueParams)) {
         // Known value-taking non-path parameter (e.g., -Encoding UTF8, -Filter *.txt).
         // Consume its value; do NOT validate as path, but DO check elementType.
-        // SECURITY: A Variable elementType (e.g., $env:DOGE_API_KEY) in any
+        // SECURITY: A Variable elementType (e.g., $env:GUANGHUAN_API_KEY) in any
         // argument position means the runtime value is not statically knowable.
         // Without this check, `-Value $env:SECRET` would be silently auto-allowed
         // in acceptEdits mode because the Variable elementType was never examined.
@@ -1583,7 +1583,7 @@ function checkPathConstraintsForStatement(
   // STALE getCwd() snapshot. Example attack (finding #3):
   //   Set-Location ./.claude; Set-Content ./settings.json '...'
   // Validator sees ./settings.json → /project/settings.json (not a config file).
-  // Runtime writes /project/.doge/settings.json (Claude's permission config).
+  // Runtime writes /project/.guanghuan-agent/settings.json (Claude's permission config).
   //
   // ALTERNATIVE APPROACH (rejected): simulate cwd through the statement chain
   // — after `Set-Location ./.claude`, validate subsequent statements with

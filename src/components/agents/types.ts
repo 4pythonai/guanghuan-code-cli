@@ -1,6 +1,6 @@
 export const AGENT_PATHS = {
-  project: '.doge/agents',
-  user: '~/.doge/agents',
+  project: '.guanghuan-agent/agents',
+  user: '~/.guanghuan-agent/agents',
 } as const
 
 export type ModeState = string

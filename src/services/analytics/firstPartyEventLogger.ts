@@ -1,5 +1,5 @@
 /**
- * 1P event logging shim (Doge fork).
+ * 1P event logging shim (GuanghuanAgent fork).
  *
  * The upstream OpenTelemetry-based pipeline was removed: this fork talks only
  * to the company's private LLM endpoint and has no first-party event logging

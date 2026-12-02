@@ -45,8 +45,8 @@ function syncProviderEnv(provider: CustomApiProviderEntry | undefined): void {
   if (provider?.baseURL) process.env.ANTHROPIC_BASE_URL = provider.baseURL
   else delete process.env.ANTHROPIC_BASE_URL
 
-  if (provider?.apiKey) process.env.DOGE_API_KEY = provider.apiKey
-  else delete process.env.DOGE_API_KEY
+  if (provider?.apiKey) process.env.GUANGHUAN_API_KEY = provider.apiKey
+  else delete process.env.GUANGHUAN_API_KEY
 
   if (provider?.model) process.env.ANTHROPIC_MODEL = provider.model
   else delete process.env.ANTHROPIC_MODEL

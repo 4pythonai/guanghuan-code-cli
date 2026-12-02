@@ -1,5 +1,5 @@
 /**
- * Feature-flag cache shim (Doge fork).
+ * Feature-flag cache shim (GuanghuanAgent fork).
  *
  * The upstream GrowthBook client was removed: this fork talks only to the
  * company's private LLM endpoint, so remote feature flags / experiments /

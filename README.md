@@ -7,7 +7,7 @@
 [![Fork](https://img.shields.io/badge/Fork-Claude%20Code-f59e0b)](README.md)
 [![Status](https://img.shields.io/badge/status-restored%20%2B%20modded-10b981)](README.md)
 [![Runtime](https://img.shields.io/badge/runtime-Bun%20%2B%20Node-3b82f6)](README.md)
-[![Config](https://img.shields.io/badge/config-~%2F.doge-8b5cf6)](README.md)
+[![Config](https://img.shields.io/badge/config-~%2F.guanghuan-agent-8b5cf6)](README.md)
 [![License](https://img.shields.io/badge/license-see%20upstream%20notice-lightgrey)](README.md)
 [![Issues](https://img.shields.io/badge/issues-welcome-ef4444)](README.md)
 
@@ -37,7 +37,7 @@
 - 正在加入 OpenAI Chat Completions ↔ Anthropic Messages 转接能力
 - 支持自定义 API Key
 - 支持自定义模型与模型列表管理
-- 尽量把自定义接入数据收口到 [`~/.doge`](README.md) 路径体系
+- 尽量把自定义接入数据收口到 [`~/.guanghuan-agent`](README.md) 路径体系
 - 在保留 CLI/TUI 主体结构的前提下，降低对官方登录流的绑定
 
 换句话说，它现在更像一个“可自托管 / 可代理 / 可转接”的 [`Claude Code`](README.md) 变体。
@@ -48,13 +48,13 @@
 
 当前 Fork 已明确把默认用户目录收口到：
 
-- 配置目录：[`~/.doge`](README.md)
-- 全局配置文件：[`~/.doge/.claude.json`](README.md)
+- 配置目录：[`~/.guanghuan-agent`](README.md)
+- 全局配置文件：[`~/.guanghuan-agent/.claude.json`](README.md)
 
 这样做的目的，是避免以下问题：
 
 - 原版 [`Claude Code`](README.md) 的登录态污染 [`光环Agent`](README.md)
-- 原版保存的 endpoint / token / model 配置影响 Doge 的代理转接逻辑
+- 原版保存的 endpoint / token / model 配置影响光环Agent 的代理转接逻辑
 - 两边共用 [`.claude.json`](README.md) 或 [`.claude/`](README.md) 导致奇怪的网络、认证、模型或 UI 异常
 
 如果用户以前装过原版 [`Claude Code`](README.md)，再运行 [`光环Agent`](README.md) 时出现“明明没这么配却读到了旧配置”的现象，通常就是历史数据混用导致的。
@@ -62,12 +62,12 @@
 建议：
 
 - 原版继续使用它自己的 [`.claude`](README.md) / [`.claude.json`](README.md)
-- [`光环Agent`](README.md) 使用 [`.doge`](README.md) 目录
+- [`光环Agent`](README.md) 使用 [`.guanghuan-agent`](README.md) 目录
 - 如需手动指定，也可以通过 [`CLAUDE_CONFIG_DIR`](README.md) 为 [`光环Agent`](README.md) 指向独立目录
 
 一句话总结：
 
-> 原版走原版的窝，狗子住狗子的窝，别把缓存、认证和配置炖成一锅。
+> 原版走原版的窝，新 Agent 住自己的窝，别把缓存、认证和配置炖成一锅。
 
 ## OpenAI 兼容接口说明
 
@@ -135,7 +135,7 @@
 
 简而言之：
 
-> 先让它活，再让它能打，再让它变成狗。
+> 先让它活，再让它能打，再让它变成主力生产力。
 
 ## 运行方式
 
@@ -165,13 +165,13 @@ bun link
 
 注册成功后：
 
-- 全局包名是 [`@doge-code/cli`](package.json:2)
-- 命令名是 [`doge`](package.json:24)
+- 全局包名是 [`@guanghuan-agent/cli`](package.json:2)
+- 命令名是 [`ghagent`](package.json:24)
 
 此后可直接运行：
 
 ```bash
-doge
+ghagent
 ```
 
 ### 方式二：在其他项目中引用 link 包
@@ -179,7 +179,7 @@ doge
 如果你要在别的工程里依赖它，可以使用：
 
 ```bash
-bun link @doge-code/cli
+bun link @guanghuan-agent/cli
 ```
 
 或者在 [`package.json`](package.json) 中写：
@@ -187,7 +187,7 @@ bun link @doge-code/cli
 ```json
 {
   "dependencies": {
-    "@doge-code/cli": "link:@doge-code/cli"
+    "@guanghuan-agent/cli": "link:@guanghuan-agent/cli"
   }
 }
 ```
@@ -221,7 +221,7 @@ git clone <your-fork-or-repo-url>
 cd claude-code-rev
 bun install
 bun link
-doge
+ghagent
 ```
 
 后续更新：
@@ -230,7 +230,7 @@ doge
 git pull
 bun install
 bun link
-doge
+ghagent
 ```
 
 ## 命令与包名
@@ -244,15 +244,15 @@ bun run dev
 安装为全局命令后，默认命令名为：
 
 ```bash
-doge
+ghagent
 ```
 
-也就是说，这个 Fork 现在的目标入口名是 [`doge`](README.md)，而不是 [`claude`](README.md)。
+也就是说，这个 Fork 现在的目标入口名是 [`ghagent`](README.md)，而不是 [`claude`](README.md)。
 
 如果你使用 [`bun link`](README.md) 进行全局注册链接，那么现在注册出来的包名也不再是原版名，而是：
 
 ```bash
-@doge-code/cli
+@guanghuan-agent/cli
 ```
 
 输出版本号：

@@ -1163,7 +1163,7 @@ export const AgentDefinitionSchema = lazySchema(() =>
         .enum(['user', 'project', 'local'])
         .optional()
         .describe(
-          "Scope for auto-loading agent memory files. 'user' - ~/.doge/agent-memory/<agentType>/, 'project' - .doge/agent-memory/<agentType>/, 'local' - .doge/agent-memory-local/<agentType>/",
+          "Scope for auto-loading agent memory files. 'user' - ~/.guanghuan-agent/agent-memory/<agentType>/, 'project' - .guanghuan-agent/agent-memory/<agentType>/, 'local' - .guanghuan-agent/agent-memory-local/<agentType>/",
         ),
       effort: z
         .union([z.enum(['low', 'medium', 'high', 'max']), z.number().int()])
@@ -1191,9 +1191,9 @@ export const SettingSourceSchema = lazySchema(() =>
     .enum(['user', 'project', 'local'])
     .describe(
       'Source for loading filesystem-based settings. ' +
-        "'user' - Global user settings (~/.doge/settings.json). " +
-        "'project' - Project settings (.doge/settings.json). " +
-        "'local' - Local settings (.doge/settings.local.json).",
+        "'user' - Global user settings (~/.guanghuan-agent/settings.json). " +
+        "'project' - Project settings (.guanghuan-agent/settings.json). " +
+        "'local' - Local settings (.guanghuan-agent/settings.local.json).",
     ),
 )
 

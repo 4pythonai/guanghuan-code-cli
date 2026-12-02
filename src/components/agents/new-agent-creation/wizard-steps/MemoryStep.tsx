@@ -37,28 +37,28 @@ export function MemoryStep() {
   let t1;
   if ($[1] !== isUserScope) {
     t1 = isUserScope ? [{
-      label: "User scope (~/.doge/agent-memory/) (Recommended)",
+      label: "User scope (~/.guanghuan-agent/agent-memory/) (Recommended)",
       value: "user"
     }, {
       label: "None (no persistent memory)",
       value: "none"
     }, {
-      label: "Project scope (.doge/agent-memory/)",
+      label: "Project scope (.guanghuan-agent/agent-memory/)",
       value: "project"
     }, {
-      label: "Local scope (.doge/agent-memory-local/)",
+      label: "Local scope (.guanghuan-agent/agent-memory-local/)",
       value: "local"
     }] : [{
-      label: "Project scope (.doge/agent-memory/) (Recommended)",
+      label: "Project scope (.guanghuan-agent/agent-memory/) (Recommended)",
       value: "project"
     }, {
       label: "None (no persistent memory)",
       value: "none"
     }, {
-      label: "User scope (~/.doge/agent-memory/)",
+      label: "User scope (~/.guanghuan-agent/agent-memory/)",
       value: "user"
     }, {
-      label: "Local scope (.doge/agent-memory-local/)",
+      label: "Local scope (.guanghuan-agent/agent-memory-local/)",
       value: "local"
     }];
     $[1] = isUserScope;

@@ -2,8 +2,8 @@
  * Files are loaded in the following order:
  *
  * 1. Managed memory (eg. /etc/claude-code/CLAUDE.md) - Global instructions for all users
- * 2. User memory (~/.doge/CLAUDE.md) - Private global instructions for all projects
- * 3. Project memory (CLAUDE.md, AGENTS.md, .doge/CLAUDE.md, and .doge/rules/*.md in project roots) - Instructions checked into the codebase
+ * 2. User memory (~/.guanghuan-agent/CLAUDE.md) - Private global instructions for all projects
+ * 3. Project memory (CLAUDE.md, AGENTS.md, .guanghuan-agent/CLAUDE.md, and .guanghuan-agent/rules/*.md in project roots) - Instructions checked into the codebase
  * 4. Local memory (CLAUDE.local.md in project roots) - Private project-specific instructions
  *
  * Files are loaded in reverse order of priority, i.e. the latest files are highest priority
@@ -13,7 +13,7 @@
  * - User memory is loaded from the user's home directory
  * - Project and Local files are discovered by traversing from the current directory up to root
  * - Files closer to the current directory have higher priority (loaded later)
- * - CLAUDE.md, AGENTS.md, .doge/CLAUDE.md, and all .md files in .doge/rules/ are checked in each directory for Project memory
+ * - CLAUDE.md, AGENTS.md, .guanghuan-agent/CLAUDE.md, and all .md files in .guanghuan-agent/rules/ are checked in each directory for Project memory
  *
  * Memory @include directive:
  * - Memory files can include other files using @ notation
@@ -685,7 +685,7 @@ export async function processMemoryFile(
 }
 
 /**
- * Processes all .md files in the .doge/rules/ directory and its subdirectories
+ * Processes all .md files in the .guanghuan-agent/rules/ directory and its subdirectories
  * @param rulesDir The path to the rules directory
  * @param type Type of memory file (User, Project, Local)
  * @param processedPaths Set of already processed file paths
@@ -810,7 +810,7 @@ export const getMemoryFiles = memoize(
         includeExternal,
       )),
     )
-    // Process Managed .doge/rules/*.md files
+    // Process Managed .guanghuan-agent/rules/*.md files
     const managedClaudeRulesDir = getManagedClaudeRulesDir()
     result.push(
       ...(await processMdRules({
@@ -833,7 +833,7 @@ export const getMemoryFiles = memoize(
           true, // User memory can always include external files
         )),
       )
-      // Process User ~/.doge/rules/*.md files
+      // Process User ~/.guanghuan-agent/rules/*.md files
       const userClaudeRulesDir = getUserClaudeRulesDir()
       result.push(
         ...(await processMdRules({
@@ -857,9 +857,9 @@ export const getMemoryFiles = memoize(
     }
 
     // When running from a git worktree nested inside its main repo (e.g.,
-    // .doge/worktrees/<name>/ from `claude -w`), the upward walk passes
+    // .guanghuan-agent/worktrees/<name>/ from `claude -w`), the upward walk passes
     // through both the worktree root and the main repo root. Both contain
-    // checked-in files like CLAUDE.md and .doge/rules/*.md, so the same
+    // checked-in files like CLAUDE.md and .guanghuan-agent/rules/*.md, so the same
     // content gets loaded twice. Skip Project-type (checked-in) files from
     // directories above the worktree but within the main repo — the worktree
     // already has its own checkout. CLAUDE.local.md is gitignored so it only
@@ -907,7 +907,7 @@ export const getMemoryFiles = memoize(
           )),
         )
 
-        // Try reading .doge/CLAUDE.md (Project)
+        // Try reading .guanghuan-agent/CLAUDE.md (Project)
         const dotClaudePath = join(dir, '.claude', 'CLAUDE.md')
         result.push(
           ...(await processMemoryFile(
@@ -918,7 +918,7 @@ export const getMemoryFiles = memoize(
           )),
         )
 
-        // Try reading .doge/rules/*.md files (Project)
+        // Try reading .guanghuan-agent/rules/*.md files (Project)
         const rulesDir = join(dir, '.claude', 'rules')
         result.push(
           ...(await processMdRules({
@@ -974,7 +974,7 @@ export const getMemoryFiles = memoize(
           )),
         )
 
-        // Try reading .doge/CLAUDE.md from the additional directory
+        // Try reading .guanghuan-agent/CLAUDE.md from the additional directory
         const dotClaudePath = join(dir, '.claude', 'CLAUDE.md')
         result.push(
           ...(await processMemoryFile(
@@ -985,7 +985,7 @@ export const getMemoryFiles = memoize(
           )),
         )
 
-        // Try reading .doge/rules/*.md files from the additional directory
+        // Try reading .guanghuan-agent/rules/*.md files from the additional directory
         const rulesDir = join(dir, '.claude', 'rules')
         result.push(
           ...(await processMdRules({
@@ -1231,7 +1231,7 @@ export async function getManagedAndUserConditionalRules(
 ): Promise<MemoryFileInfo[]> {
   const result: MemoryFileInfo[] = []
 
-  // Process Managed conditional .doge/rules/*.md files
+  // Process Managed conditional .guanghuan-agent/rules/*.md files
   const managedClaudeRulesDir = getManagedClaudeRulesDir()
   result.push(
     ...(await processConditionedMdRules(
@@ -1244,7 +1244,7 @@ export async function getManagedAndUserConditionalRules(
   )
 
   if (isSettingSourceEnabled('userSettings')) {
-    // Process User conditional .doge/rules/*.md files
+    // Process User conditional .guanghuan-agent/rules/*.md files
     const userClaudeRulesDir = getUserClaudeRulesDir()
     result.push(
       ...(await processConditionedMdRules(
@@ -1276,7 +1276,7 @@ export async function getMemoryFilesForNestedDirectory(
 ): Promise<MemoryFileInfo[]> {
   const result: MemoryFileInfo[] = []
 
-  // Process project memory files (CLAUDE.md, AGENTS.md and .doge/CLAUDE.md)
+  // Process project memory files (CLAUDE.md, AGENTS.md and .guanghuan-agent/CLAUDE.md)
   if (isSettingSourceEnabled('projectSettings')) {
     const projectPath = join(dir, 'CLAUDE.md')
     result.push(
@@ -1317,7 +1317,7 @@ export async function getMemoryFilesForNestedDirectory(
 
   const rulesDir = join(dir, '.claude', 'rules')
 
-  // Process project unconditional .doge/rules/*.md files, which were not eagerly loaded
+  // Process project unconditional .guanghuan-agent/rules/*.md files, which were not eagerly loaded
   // Use a separate processedPaths set to avoid marking conditional rule files as processed
   const unconditionalProcessedPaths = new Set(processedPaths)
   result.push(
@@ -1330,7 +1330,7 @@ export async function getMemoryFilesForNestedDirectory(
     })),
   )
 
-  // Process project conditional .doge/rules/*.md files
+  // Process project conditional .guanghuan-agent/rules/*.md files
   result.push(
     ...(await processConditionedMdRules(
       targetPath,
@@ -1374,7 +1374,7 @@ export async function getConditionalRulesForCwdLevelDirectory(
 }
 
 /**
- * Processes all .md files in the .doge/rules/ directory and its subdirectories,
+ * Processes all .md files in the .guanghuan-agent/rules/ directory and its subdirectories,
  * filtering to only include files with frontmatter paths that match the target path
  * @param targetPath The file path to match against frontmatter glob patterns
  * @param rulesDir The path to the rules directory
@@ -1462,7 +1462,7 @@ export async function shouldShowClaudeMdExternalIncludesWarning(): Promise<boole
 }
 
 /**
- * Check if a file path is a memory file (CLAUDE.md, CLAUDE.local.md, or .doge/rules/*.md)
+ * Check if a file path is a memory file (CLAUDE.md, CLAUDE.local.md, or .guanghuan-agent/rules/*.md)
  */
 export function isMemoryFilePath(filePath: string): boolean {
   const name = basename(filePath)
@@ -1476,7 +1476,7 @@ export function isMemoryFilePath(filePath: string): boolean {
     return true
   }
 
-  // .md files in .doge/rules/ directories
+  // .md files in .guanghuan-agent/rules/ directories
   if (
     name.endsWith('.md') &&
     filePath.includes(`${sep}.claude${sep}rules${sep}`)

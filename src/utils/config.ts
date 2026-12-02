@@ -221,9 +221,9 @@ export type GlobalConfig = {
   lastOnboardingVersion?: string
   // Tracks the last version for which release notes were seen, used for managing release notes
   lastReleaseNotesSeen?: string
-  // Timestamp when changelog was last fetched (content stored in ~/.doge/cache/changelog.md)
+  // Timestamp when changelog was last fetched (content stored in ~/.guanghuan-agent/cache/changelog.md)
   changelogLastFetched?: number
-  // @deprecated - Migrated to ~/.doge/cache/changelog.md. Keep for migration support.
+  // @deprecated - Migrated to ~/.guanghuan-agent/cache/changelog.md. Keep for migration support.
   cachedChangelog?: string
   mcpServers?: Record<string, McpServerConfig>
   // claude.ai MCP connectors that have successfully connected at least once.
@@ -243,7 +243,7 @@ export type GlobalConfig = {
     rejected?: string[]
   }
   primaryApiKey?: string // Primary API key for the user when no environment variable is set, set via oauth (TODO: rename)
-  keychainMigrationDone?: boolean // Doge fork: one-time migration of legacy macOS Keychain credentials into .credentials.json
+  keychainMigrationDone?: boolean // GuanghuanAgent fork: one-time migration of legacy macOS Keychain credentials into .credentials.json
   hasAcknowledgedCostThreshold?: boolean
   hasSeenUndercoverAutoNotice?: boolean // ant-only: whether the one-time auto-undercover explainer has been shown
   hasSeenUltraplanTerms?: boolean // ant-only: whether the one-time CCR terms notice has been shown in the ultraplan launch dialog
@@ -1268,7 +1268,7 @@ function saveConfigWithLock<A extends object>(
 
     // Create timestamped backup of existing config before writing
     // We keep multiple backups to prevent data loss if a reset/corrupted config
-    // overwrites a good backup. Backups are stored in ~/.doge/backups/ to
+    // overwrites a good backup. Backups are stored in ~/.guanghuan-agent/backups/ to
     // keep the home directory clean.
     try {
       const fileBase = basename(file)
@@ -1385,7 +1385,7 @@ export function enableConfigs(): void {
 
 /**
  * Returns the directory where config backup files are stored.
- * Uses ~/.doge/backups/ to keep the home directory clean.
+ * Uses ~/.guanghuan-agent/backups/ to keep the home directory clean.
  */
 function getConfigBackupDir(): string {
   return join(getClaudeConfigHomeDir(), 'backups')
@@ -1393,7 +1393,7 @@ function getConfigBackupDir(): string {
 
 /**
  * Find the most recent backup file for a given config file.
- * Checks ~/.doge/backups/ first, then falls back to the legacy location
+ * Checks ~/.guanghuan-agent/backups/ first, then falls back to the legacy location
  * (next to the config file) for backwards compatibility.
  * Returns the full path to the most recent backup, or null if none exist.
  */

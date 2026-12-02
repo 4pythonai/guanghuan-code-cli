@@ -116,9 +116,9 @@ function checkDangerousRemovalPaths(
  * `!arg.startsWith('-')` filtering drops these, causing path validation to be
  * silently skipped for attack payloads like:
  *
- *   rm -- -/../.doge/settings.local.json
+ *   rm -- -/../.guanghuan-agent/settings.local.json
  *
- * Here `-/../.doge/settings.local.json` starts with `-` so the naive filter
+ * Here `-/../.guanghuan-agent/settings.local.json` starts with `-` so the naive filter
  * drops it, validation sees zero paths, returns passthrough, and the file is
  * deleted without a prompt. With `--` handling, the path IS extracted and
  * validated (blocked by isClaudeConfigFilePath / pathInAllowedWorkingPath).
@@ -629,13 +629,13 @@ function validateCommandPaths(
 
   // SECURITY: Block write operations in compound commands containing 'cd'
   // This prevents bypassing path safety checks via directory changes before operations.
-  // Example attack: cd .doge/ && mv test.txt settings.json
-  // This would bypass the check for .doge/settings.json because paths are resolved
+  // Example attack: cd .guanghuan-agent/ && mv test.txt settings.json
+  // This would bypass the check for .guanghuan-agent/settings.json because paths are resolved
   // relative to the original CWD, not accounting for the cd's effect.
   //
   // ALTERNATIVE APPROACH: Instead of blocking all writes with cd, we could track the
-  // effective CWD through the command chain (e.g., after "cd .doge/", subsequent
-  // commands would be validated with CWD=".doge/"). This would be more permissive
+  // effective CWD through the command chain (e.g., after "cd .guanghuan-agent/", subsequent
+  // commands would be validated with CWD=".guanghuan-agent/"). This would be more permissive
   // but requires careful handling of:
   // - Relative paths (cd ../foo)
   // - Special cd targets (cd ~, cd -, cd with no args)
@@ -929,7 +929,7 @@ function validateOutputRedirections(
 ): PermissionResult {
   // SECURITY: Block output redirections in compound commands containing 'cd'
   // This prevents bypassing path safety checks via directory changes before redirections.
-  // Example attack: cd .doge/ && echo "malicious" > settings.json
+  // Example attack: cd .guanghuan-agent/ && echo "malicious" > settings.json
   // The redirection target would be validated relative to the original CWD, but the
   // actual write happens in the changed directory after 'cd' executes.
   if (compoundCommandHasCd && redirections.length > 0) {

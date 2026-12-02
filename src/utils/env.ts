@@ -4,9 +4,9 @@ import { join } from 'path'
 import { fileSuffixForOauthConfig } from '../constants/oauth.js'
 import { isRunningWithBun } from './bundledMode.js'
 import {
-  getDogeConfigDir,
-  getDogeGlobalConfigFile,
-} from './dogeConfigDir.js'
+  getGuanghuanConfigDir,
+  getGuanghuanGlobalConfigFile,
+} from './guanghuanConfigDir.js'
 import { getClaudeConfigHomeDir, isEnvTruthy } from './envUtils.js'
 import { findExecutable } from './findExecutable.js'
 import { getFsImplementation } from './fsOperations.js'
@@ -26,7 +26,7 @@ export const getGlobalClaudeFile = memoize((): string => {
   }
 
   if (!process.env.CLAUDE_CONFIG_DIR) {
-    return getDogeGlobalConfigFile()
+    return getGuanghuanGlobalConfigFile()
   }
 
   const filename = `.claude${fileSuffixForOauthConfig()}.json`

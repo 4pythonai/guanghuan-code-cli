@@ -200,7 +200,7 @@ let keychainLockedCache: boolean | undefined
 /**
  * Checks if the macOS keychain is locked.
  *
- * Doge fork: the Keychain is never used for credential storage, so it can
+ * GuanghuanAgent fork: the Keychain is never used for credential storage, so it can
  * never block us — always false. Kept as a no-op so the caller in
  * AssistantTextMessage stays compile-clean.
  */

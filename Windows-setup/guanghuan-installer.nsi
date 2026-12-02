@@ -1,21 +1,21 @@
 ; 光环Agent Windows 安装程序 (NSIS)
-; 产物：DogeCode-Setup-x64.exe
+; 产物：GuanghuanAgent-Setup-x64.exe
 ;
 ; 构建方式（在已安装 NSIS 的机器上）：
 ;   构建脚本: Windows-setup/build-installer.sh  (或手动运行 makensis)
-;   makensis Windows-setup/doge-installer.nsi
+;   makensis Windows-setup/guanghuan-installer.nsi
 ;
-; 前置条件：先在 macOS 上运行 ./build/build-exe.sh windows 生成 dist/doge-windows-x64.exe，
+; 前置条件：先在 macOS 上运行 ./build/build-exe.sh windows 生成 dist/ghagent-windows-x64.exe，
 ; 该 exe 内嵌 Bun 运行时，目标机器无需 Node/npm/Bun。
 
 ; --- 基本元信息 ---
 !define APP_NAME      "光环Agent"
-!define APP_BIN_NAME  "doge.exe"
+!define APP_BIN_NAME  "ghagent.exe"
 !define APP_PUBLISHER "光环新网"
-!define UNINST_KEY    "Software\Microsoft\Windows\CurrentVersion\Uninstall\DogeCode"
+!define UNINST_KEY    "Software\Microsoft\Windows\CurrentVersion\Uninstall\GuanghuanAgent"
 
 ; 安装目录：默认用户级 LOCALAPPDATA，无需管理员；PrivilegesRequired 允许装机时降到普通权限
-!define APP_DIR "$LOCALAPPDATA\DogeCode"
+!define APP_DIR "$LOCALAPPDATA\GuanghuanAgent"
 
 Unicode true
 ManifestDPIAware true
@@ -24,10 +24,10 @@ ManifestDPIAware true
 RequestExecutionLevel user
 
 Name "${APP_NAME}"
-OutFile "DogeCode-Setup-x64.exe"
+OutFile "GuanghuanAgent-Setup-x64.exe"
 InstallDir "${APP_DIR}"
 ; 若注册表已记录上次安装目录则沿用
-InstallDirRegKey HKCU "Software\DogeCode" "InstallDir"
+InstallDirRegKey HKCU "Software\GuanghuanAgent" "InstallDir"
 
 VIProductVersion "999.0.0.0"
 VIAddVersionKey /LANG=2052 "ProductName" "${APP_NAME}"
@@ -72,31 +72,31 @@ Section "Install"
   SetOverwrite on
 
   ; 主程序（内嵌 Bun 运行时的单文件 exe）
-  File "/oname=${APP_BIN_NAME}" "..\dist\doge-windows-x64.exe"
+  File "/oname=${APP_BIN_NAME}" "..\dist\ghagent-windows-x64.exe"
 
   ; 内置 MinGit：CLI 在 Windows 上通过 Git Bash 执行命令，目标机无需预装 Git。
   ; 落盘为 $INSTDIR\MinGit\usr\bin\bash.exe
   File /r MinGit
 
   ; --- 缺省配置：开箱即用，免 onboarding / 免 /provider 配置 ---
-  ; %USERPROFILE%\.doge\.claude.json 内置公司私有部署 provider（api_token 直存配置文件，
+  ; %USERPROFILE%\.guanghuan-agent\.claude.json 内置公司私有部署 provider（api_token 直存配置文件，
   ; config 文件键优先于 secure storage，见 customApiStorage.ts）。首次启动直接可用。
   ; 仅当文件不存在时写入，不覆盖用户已有配置。
-  CreateDirectory "$PROFILE\.doge"
-  IfFileExists "$PROFILE\.doge\.claude.json" +2 0
-    File "/oname=$PROFILE\.doge\.claude.json" "default-config\claude.json"
-  IfFileExists "$PROFILE\.doge\settings.json" +2 0
-    File "/oname=$PROFILE\.doge\settings.json" "default-config\settings.json"
+  CreateDirectory "$PROFILE\.guanghuan-agent"
+  IfFileExists "$PROFILE\.guanghuan-agent\.claude.json" +2 0
+    File "/oname=$PROFILE\.guanghuan-agent\.claude.json" "default-config\claude.json"
+  IfFileExists "$PROFILE\.guanghuan-agent\settings.json" +2 0
+    File "/oname=$PROFILE\.guanghuan-agent\settings.json" "default-config\settings.json"
 
   ; cmd 兼容入口：老版本 cmd / 某些终端对无扩展名可执行文件的解析更可靠
-  FileOpen $0 "$INSTDIR\doge.cmd" w
+  FileOpen $0 "$INSTDIR\ghagent.cmd" w
   FileWrite $0 "@echo off$\r$\n"
   FileWrite $0 '"$INSTDIR\${APP_BIN_NAME}" %*$\r$\n'
   FileClose $0
 
   ; 写卸载信息
   WriteUninstaller "$INSTDIR\uninstall.exe"
-  WriteRegStr HKCU "Software\DogeCode" "InstallDir" "$INSTDIR"
+  WriteRegStr HKCU "Software\GuanghuanAgent" "InstallDir" "$INSTDIR"
   WriteRegStr HKCU "${UNINST_KEY}" "DisplayName" "${APP_NAME}"
   WriteRegStr HKCU "${UNINST_KEY}" "DisplayVersion" "999.0.0"
   WriteRegStr HKCU "${UNINST_KEY}" "Publisher" "${APP_PUBLISHER}"
@@ -134,10 +134,10 @@ Section "Install"
   SendMessage ${HWND_BROADCAST} ${WM_SETTINGCHANGE} 0 "STR:Environment" /TIMEOUT=2000
 SectionEnd
 
-; --- 卸载段（保留用户数据 ~/.doge） ---
+; --- 卸载段（保留用户数据 ~/.guanghuan-agent） ---
 Section "Uninstall"
   Delete "$INSTDIR\${APP_BIN_NAME}"
-  Delete "$INSTDIR\doge.cmd"
+  Delete "$INSTDIR\ghagent.cmd"
   Delete "$INSTDIR\uninstall.exe"
   ; 内置 MinGit 目录
   RMDir /r "$INSTDIR\MinGit"
@@ -155,7 +155,7 @@ Section "Uninstall"
   Delete "$DESKTOP\${APP_NAME}.lnk"
 
   DeleteRegKey HKCU "${UNINST_KEY}"
-  DeleteRegKey HKCU "Software\DogeCode"
+  DeleteRegKey HKCU "Software\GuanghuanAgent"
 
   ; 从 PATH 移除安装目录
   ReadRegStr $0 HKCU "Environment" "PATH"
@@ -169,7 +169,7 @@ Section "Uninstall"
 
   SendMessage ${HWND_BROADCAST} ${WM_SETTINGCHANGE} 0 "STR:Environment" /TIMEOUT=2000
 
-  ; 用户数据 ~/.doge 明确保留（不提示）—— 内部使用，会话/凭据不随卸载丢失
+  ; 用户数据 ~/.guanghuan-agent 明确保留（不提示）—— 内部使用，会话/凭据不随卸载丢失
 SectionEnd
 
 ; --- 从 PATH 移除子串（朴素实现） ---
