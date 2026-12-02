@@ -74,6 +74,10 @@ Section "Install"
   ; 主程序（内嵌 Bun 运行时的单文件 exe）
   File "/oname=${APP_BIN_NAME}" "..\dist\doge-windows-x64.exe"
 
+  ; 内置 MinGit：CLI 在 Windows 上通过 Git Bash 执行命令，目标机无需预装 Git。
+  ; 落盘为 $INSTDIR\MinGit\usr\bin\bash.exe
+  File /r MinGit
+
   ; cmd 兼容入口：老版本 cmd / 某些终端对无扩展名可执行文件的解析更可靠
   FileOpen $0 "$INSTDIR\doge.cmd" w
   FileWrite $0 "@echo off$\r$\n"
@@ -103,6 +107,11 @@ Section "Install"
   StrCmp $1 "" 0 +2
     WriteRegExpandStr HKCU "Environment" "PATH" "$0;$INSTDIR"
 
+  ; 指向内置 Git Bash，CLI 启动时用它执行命令（见 src/utils/windowsPaths.ts）。
+  ; MinGit 无独立 bash.exe，其 usr/bin/sh.exe 即 bash 5.2（Git for Windows 改名发布），
+  ; 打包前已复制为 usr/bin/bash.exe
+  WriteRegStr HKCU "Environment" "CLAUDE_CODE_GIT_BASH_PATH" "$INSTDIR\MinGit\usr\bin\bash.exe"
+
   ; 开始菜单快捷方式
   CreateDirectory "$SMPROGRAMS\${APP_NAME}"
   CreateShortCut "$SMPROGRAMS\${APP_NAME}\${APP_NAME}.lnk" "$INSTDIR\${APP_BIN_NAME}"
@@ -120,7 +129,15 @@ Section "Uninstall"
   Delete "$INSTDIR\${APP_BIN_NAME}"
   Delete "$INSTDIR\doge.cmd"
   Delete "$INSTDIR\uninstall.exe"
+  ; 内置 MinGit 目录
+  RMDir /r "$INSTDIR\MinGit"
   RMDir "$INSTDIR"
+
+  ; 清理本安装器写入的环境变量（仅当值仍指向本安装目录时）
+  ReadRegStr $0 HKCU "Environment" "CLAUDE_CODE_GIT_BASH_PATH"
+  ${UnStrStr} $1 "$0" "$INSTDIR"
+  StrCmp $1 "" 0 +2
+    DeleteRegValue HKCU "Environment" "CLAUDE_CODE_GIT_BASH_PATH"
 
   Delete "$SMPROGRAMS\${APP_NAME}\${APP_NAME}.lnk"
   Delete "$SMPROGRAMS\${APP_NAME}\卸载.lnk"
