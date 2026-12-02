@@ -78,6 +78,16 @@ Section "Install"
   ; 落盘为 $INSTDIR\MinGit\usr\bin\bash.exe
   File /r MinGit
 
+  ; --- 缺省配置：开箱即用，免 onboarding / 免 /provider 配置 ---
+  ; %USERPROFILE%\.doge\.claude.json 内置公司私有部署 provider（api_token 直存配置文件，
+  ; config 文件键优先于 secure storage，见 customApiStorage.ts）。首次启动直接可用。
+  ; 仅当文件不存在时写入，不覆盖用户已有配置。
+  CreateDirectory "$PROFILE\.doge"
+  IfFileExists "$PROFILE\.doge\.claude.json" +2 0
+    File "/oname=$PROFILE\.doge\.claude.json" "default-config\claude.json"
+  IfFileExists "$PROFILE\.doge\settings.json" +2 0
+    File "/oname=$PROFILE\.doge\settings.json" "default-config\settings.json"
+
   ; cmd 兼容入口：老版本 cmd / 某些终端对无扩展名可执行文件的解析更可靠
   FileOpen $0 "$INSTDIR\doge.cmd" w
   FileWrite $0 "@echo off$\r$\n"

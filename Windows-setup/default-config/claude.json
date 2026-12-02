@@ -1,0 +1,25 @@
+{
+  "customApiProviders": [
+    {
+      "id": "provider-1-default",
+      "name": "Guanghuan Private",
+      "provider": "openai",
+      "openaiCompatMode": "responses",
+      "baseURL": "http://119.255.238.246:3000/v1",
+      "api_token": "sk-2altowNTzdLTIX1kOLU6W5ZiuKCoe0BROS89ukshWcTqv7sp",
+      "model": "glm-5.3-flash",
+      "savedModels": [
+        "glm-5.3-flash"
+      ]
+    }
+  ],
+  "currentCustomApiProviderId": "provider-1-default",
+  "hasCompletedOnboarding": true,
+  "theme": "light",
+  "customApiKeyResponses": {
+    "approved": [
+      "e0BROS89ukshWcTqv7sp"
+    ],
+    "rejected": []
+  }
+}
